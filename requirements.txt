@@ -1,0 +1,17 @@
+# Среда: Python 3.13, Windows 11
+# Tesseract OCR ставится отдельно:
+#   C:\Users\vinti\AppData\Local\Programs\Tesseract-OCR\tesseract.exe
+#   языки eng, rus, osd
+
+pyautogui>=0.9.54
+pywin32>=312
+opencv-python>=5.1.0
+pytesseract>=0.3.13
+Pillow>=12.2.0
+numpy>=2.4.6
+pandas>=3.0.3
+psutil>=7.2.2
+openpyxl>=3.1.5
+google-auth>=2.53.0
+google-api-python-client>=2.197.0
+python-dotenv>=1.2.2

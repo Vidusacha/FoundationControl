@@ -1,0 +1,103 @@
+{
+  "game": {
+    "title_contains": "Foundation Galactic Frontier",
+    "exe_glob": "D:\\FunPlus\\Foundation Galactic Frontier\\ngame\\*\\launcher.exe",
+    "exe_path": "",
+    "wait_ready_seconds": 25,
+    "settle_seconds": 0.8,
+    "close_after_capture": true
+  },
+  "capture": {
+    "out_dir": "data/runs",
+    "max_steps": 40,
+    "max_depth": 3,
+    "back_key": "",
+    "click_delay_seconds": 0.5,
+    "screen_similarity_threshold": 0.97,
+    "dry_run": true
+  },
+  "crawler": {
+    "use_ocr_targets": true,
+    "max_label_length": 20,
+    "title_bar_height": 45,
+    "deny_labels": [
+      "выйти", "выход", "покинуть", "уйти", "уйти из", "логаут",
+      "exit", "logout", "log out", "sign out", "signout", "quit", "leave",
+      "leave guild", "leave the guild", "leave clan", "leave the clan",
+      "покинуть гильдию", "покинуть клан", "уйти из гильдии", "уйти из клана",
+      "выйти из гильдии", "выйти из клана", "выйти из игры", "покинуть игру",
+      "выйти из аккаунта", "сменить аккаунт", "завершить", "закрыть", "close",
+      "удалить", "delete", "атаковать", "attack", "уничтожить", "destroy",
+      "охота", "охотиться", "hunt", "hunting", "рейд", "raid", "бой", "battle",
+      "сражение", "fight", "штурм", "assault", "погоня", "chase",
+      "купить", "покупка", "приобрести", "продать", "sell", "purchase",
+      "buy", "buy now", "shop", "store", "checkout", "pay", "payment",
+      "subscribe", "subscription", "магазин", "оплата", "оплатить",
+      "корзина", "оформить", "продлить", "подтвердить", "confirm",
+      "уволить", "сбросить", "reset"
+    ],
+    "action_labels": [
+      "exit", "logout", "log out", "sign out", "signout", "quit", "leave",
+      "выйти", "выход", "покинуть", "уйти", "логаут", "leave guild",
+      "leave the guild", "leave clan", "leave the clan", "выйти из игры",
+      "покинуть игру", "выйти из аккаунта", "сменить аккаунт", "завершить",
+      "атаковать", "attack", "удалить", "delete", "уничтожить", "destroy",
+      "охота", "охотиться", "hunt", "hunting", "рейд", "raid", "бой", "battle",
+      "сражение", "fight", "штурм", "assault", "погоня", "chase",
+      "купить", "покупка", "приобрести", "purchase", "buy", "buy now",
+      "shop", "store", "checkout", "pay", "payment", "subscribe",
+      "магазин", "оплата", "оплатить", "корзина", "оформить", "продлить",
+      "подтвердить", "confirm"
+    ],
+    "context_radius_x": 80,
+    "context_radius_y": 40,
+    "deny_templates": ["assets/deny/user_blocked_1.png"],
+    "template_threshold": 0.85,
+    "deny_rects": [],
+    "click_plan": []
+  },
+  "tracking": {
+    "ignore_labels": ["чат", "chat"],
+    "ignore_screen_fragments": ["чат", "chat"]
+  },
+  "ocr": {
+    "lang": "rus+eng",
+    "psm": 11,
+    "preprocess": "gray",
+    "scale": 3,
+    "min_confidence": 40
+  },
+  "excel": {
+    "enabled": true,
+    "path": "data/progress.xlsx",
+    "images": {
+      "embed": true,
+      "path": "D:/temp/FoundationControl_images.xlsx",
+      "thumb_dir": "D:/temp/FoundationControlScreens",
+      "thumb_width": 400
+    }
+  },
+  "sheets": {
+    "enabled": false,
+    "credentials_path": "secrets/service_account.json",
+    "spreadsheet_id": "",
+    "worksheets": {
+      "runs": "runs",
+      "screens": "screens",
+      "metrics": "metrics"
+    },
+    "images": {
+      "upload": true,
+      "folder_name": "FoundationControlScreens",
+      "folder_id": "",
+      "shared_drive_id": "",
+      "public": true,
+      "row_height": 160,
+      "local_note": "см. D:/temp/FoundationControl_images.xlsx"
+    }
+  },
+  "logging": {
+    "dir": "data/logs",
+    "level": "INFO"
+  }
+}

@@ -1,0 +1,14 @@
+# Локальные настройки и секреты
+config.json
+.env
+secrets/
+
+# Артефакты работы
+data/
+*.log
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
