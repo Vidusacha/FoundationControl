@@ -14,10 +14,13 @@ from pathlib import Path
 from typing import Any
 
 import psutil
+import logging
 import win32api
 import win32con
 import win32gui
 import win32process
+
+logger = logging.getLogger(__name__)
 
 from .config import load_config, resolve_path
 
@@ -93,6 +96,8 @@ def focus_window(hwnd: int) -> None:
         ctypes.windll.user32.keybd_event(0x12, 0, 2, 0)  # ALT up
         win32gui.SetForegroundWindow(hwnd)
         win32gui.BringWindowToTop(hwnd)
+    except Exception as e:
+        logger.warning(f"Failed to focus window {hwnd}: {e}")
     finally:
         if attached:
             ctypes.windll.user32.AttachThreadInput(current_thread, foreground_thread, False)

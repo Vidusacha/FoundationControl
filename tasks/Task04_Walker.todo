@@ -1,0 +1,38 @@
+# Task 04: Navigation & Interaction (The "Walker")
+
+## Goal
+Implement a `Walker` (or `Navigator`) component that uses the `GraphManager` to navigate the game state.
+
+## Context
+We have built the `ScannerEngine` to observe and build the graph. Now we need the "actor" that can move between nodes. The `Walker` should take the `GraphManager` and the `ScannerEngine` and perform a "walk" through the game.
+
+## Technical Requirements
+1. **`Walker` Class**:
+   - `get_next_action(current_screen_id, policy="random")`:
+     - Consults `GraphManager` to find all valid `transitions` from the `current_screen_id`.
+     - Based on the `policy` (e.g., "random", "shortest_path", "explore_new"), selects a target `element_id` and `target_screen_id`.
+   - `execute_action(element_id, window_info)`:
+     - Uses an interaction engine (to be developed or integrated) to click/interact with the element.
+     - **Note**: This is the first part where we allow interaction, but it MUST be controlled and safe.
+2. **The "Loop" Implementation**:
+   - A high-level function `run_exploration_loop(window_info, duration_seconds)`:
+     - Step 1: `ScannerEngine.scan_screen()` $\to$ Get `current_screen_id`.
+     - Step 2: `Walker.get_next_action(current_screen_id)` $\to$ Get `target_element`.
+     - Step 3: `Walker.execute_action(target_element, window_info)`.
+     - Step 4: Wait/Sleep for game response.
+     - Step 5: Repeat.
+3. **Safety & Constraints**:
+    - **Safety Switch**: Implementation of a "kill-switch" (e.g., checking a file or a key) to stop the walker immediately.
+    - **Interaction Engine**: For now, use a simple `InteractionEngine` that can be easily replaced with `pyautogui` or `Playwright` (for web games).
+
+## Deliverables
+- `src/walker.py`.
+- `src/interaction.py` (the bridge to actual hardware/OS clicks).
+- `Task04_Walker.done` containing:
+    - A successful demonstration of a "loop" (can be a mock loop if real interaction is too risky for the current environment).
+    - Log of the first "walk".
+
+## Constraints
+- **Interaction Policy**: No interaction unless explicitly requested/configured.
+- **Safety First**: The `Walker` must be able to stop gracefully.
+- **Integration**: Must work seamlessly with the existing `GraphManager`.

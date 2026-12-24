@@ -1,0 +1,24 @@
+# Task42_Predictive_Maintenance_and_Anomaly_Detection — todo
+
+Status: todo
+Created_at: 2026-12-23
+
+## Goal
+Transition the system from reactive recovery to proactive anomaly detection. Implement a module that identifies "drift" in system performance or error patterns *before* they become fatal errors.
+
+## Description
+Develop a `PredictiveMaintenanceEngine` that monitors telemetry and system logs to detect:
+1. Increasing frequency of transient errors (even if they are currently recovered).
+2. Deviations from normal execution time/resource usage.
+3. Anomalous patterns in OCR results or graph state transitions.
+
+## Requirements / Acceptance Criteria
+- [ ] Implement `AnomalyDetector` module.
+- [ ] Integrate detector with `TelemetryParser` and `ScannerEngine`.
+- [ ] Ability to trigger "pre-emptive" recovery or alerts before a `FatalError` occurs.
+- [ ] Dashboard/Log entries for "Warning: Anomalous behavior detected".
+- [ ] Unit tests for detection logic using historical telemetry data.
+
+## Constraints
+- Must not increase CPU/Memory overhead significantly during normal scanning.
+- Use existing telemetry storage (SQLite/JSONL).

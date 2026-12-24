@@ -1,0 +1,25 @@
+# Task40_Automated_Suggestion_Deployment_and_Verification — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 18:00 UTC
+
+## Summary
+Реализован механизм автоматического импорта предложений по восстановлению из `recovery_suggestions.json` в `RecoveryEngine`. Добавлены возможности регистрации исключений и действий, режим "Canary" (dry-run) и расширенное аудит-логирование.
+
+## Changes
+- `src/suggestions.py` — создан новый модуль для управления реестром действий (`ActionRegistry`) и загрузки предложений (`SuggestionLoader`).
+- `src/recovery.py` — обновлен `RecoveryEngine`:
+    - Добавлены `action_registry` и `exception_registry`.
+    - Добавлены методы `register_exception`, `register_action` и `load_suggestions`.
+    - Метод `attempt_recovery` теперь поддерживает параметр `dry_run`.
+    - В логи манифеста и телеметрии добавлен флаг `automated: True` для отслеживания автоматических действий.
+    - `add_mapping` теперь дополняет существующие маппинги вместо перезаписи.
+- `tests/test_recovery.py` — добавлены интеграционные тесты для проверки импорта, работы в режиме dry-run и корректности аудит-логов.
+
+## Verification
+- Команда: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest tests/test_recovery.py`
+- Результат: 15/15 тестов прошли успешно.
+
+## Critical_Notes
+- Для использования `load_suggestions` необходимо предварительно зарегистрировать типы исключений и функции действий в реестрах движка.
+- Режим `dry_run` в `attempt_recovery` только логирует потенциальное действие, не выполняя его.

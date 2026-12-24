@@ -1,0 +1,17 @@
+# Task 23: Idempotency and Final Hardening Verification
+
+## Goal
+Complete the final verification of all Step 12 (Hardening) requirements: retries, timeouts, and idempotency in the integrated system.
+
+## Context
+Step 12 (Hardening) aims to make the system robust against failures and repetitive execution. While individual components (retries in `Pipeline`, idempotency in `GraphManager`) have been implemented, a final integrated verification is required to ensure they work correctly under simulated pressure/errors.
+
+## Tasks
+- [ ] **Simulate Pipeline Failures:** Create a test case that verifies `src/pipeline.py` correctly retries on transient errors and respects `timeouts` for OCR and network calls.
+- [ ] **Verify Integrated Idempotency:** Perform a scan-loop with `ScannerEngine` and `GraphManager` on the same set of images/frames. Ensure no duplicate `screen_id` or `element_id` entries are created in the SQLite database.
+- [ ] **Verify Cleanup Robustness:** Run `src/cleanup.py` in a test environment with manually created "old" files/folders to ensure it prunes exactly what is expected without error.
+- [ ] **Finalize Step 12:** After successful verification, update `roadmap.md` to mark Step 12 as `[x]`.
+
+## Requirements
+- Tests should be non-destructive or use a temporary database/directory.
+- Verification should be documented in the task's `.doing` file.

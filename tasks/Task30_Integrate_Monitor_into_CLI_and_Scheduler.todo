@@ -1,0 +1,27 @@
+# Task30_Integrate_Monitor_into_CLI_and_Scheduler — todo
+
+Status: todo
+Created_at: 2026-12-23 13:05 UTC
+
+## Goal
+Integrate the newly implemented `Monitor` system into the primary command-line interface and the task scheduler to enable easy access and automated operational oversight.
+
+## Description
+Currently, the `Monitor` is a standalone module that must be executed manually. To make it a part of the standard maintenance workflow, it should be integrated into `foundation_ctl.py` (the main CLI) and potentially utilized by `scheduler_manager.py` to ensure system health is periodically verified.
+
+## Tasks
+- [ ] Implement a `health` command in `src/foundation_ctl.py` that instantiates `Monitor` and calls `run_health_check()`.
+- [ ] Ensure the `health` command provides clear, formatted console output for the user.
+- [ ] (Optional) Add a configuration option in `config.json` to enable/disable periodic health checks in `src/scheduler_manager.py`.
+- [ ] Verify integration via command line: `python src/foundation_ctl.py health`.
+- [ ] Add unit/integration tests to verify the CLI command functionality.
+
+## Acceptance Criteria
+1. Running `python src/foundation_ctl.py health` (or equivalent) produces a valid health report in the console.
+2. `health_status.txt` is correctly updated after the CLI command runs.
+3. The integration does not introduce regressions in existing CLI commands.
+4. Error handling for missing data directories in the CLI command is robust.
+
+## Notes
+- Check `src/foundation_ctl.py` for the existing argument parsing implementation (likely `argparse` or similar).
+- Consider if the monitor should run as a background process or be a triggered task.

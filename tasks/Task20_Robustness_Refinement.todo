@@ -1,0 +1,40 @@
+# Task20: Robustness Refinement (Timeouts & Retries)
+
+## Goal
+Implement timeouts and retry mechanisms for critical path components: the interaction engine and the scheduler manager, addressing the gaps identified in Task 19.
+
+## Context
+Task 19 identified that while many components were hardened, two key areas remained vulnerable to hanging or failure without recovery:
+1. `src/interaction.py`: `PyAutoGuiInteractionEngine.execute` performs a `pyautogui.click` but doesn't handle potential hangs or implement retries if a click fails to produce the expected result (though the "expected result" check is usually handled by the caller, the click itself should be robust).
+2. `src/scheduler_manager.py`: `_run_command` uses `subprocess.run` without a `timeout`, meaning a stuck `schtasks` command could block the entire scheduler.
+
+## Files to read
+- `src/interaction.py`
+- `src/scheduler_manager.py`
+- `src/logging_setup.py`
+- `src/config.py`
+
+## Scope
+- **`src/interaction.py`**:
+    - Update `PyAutoGuiInteractionEngine.execute` to support a retry/timeout mechanism. 
+    - Since `pyautogui` doesn't have a built-in timeout for a single click (it just blocks), we should wrap the interaction logic in a way that ensures the engine doesn't hang indefinitely. Consider using a threading or process-based timeout if necessary, or simply ensuring the configuration allows for retry counts.
+    - *Note:* The requirement is to make it "robust".
+- **`src/scheduler_manager.py`**:
+    - Update `_run_command` to accept a `timeout` parameter.
+    - Ensure this `timeout` is passed to `subprocess.run`.
+    - Allow other methods (like `create_task`, `delete_task`, etc.) to optionally pass a timeout or use a default from `config`.
+
+## Acceptance criteria
+- `PyAutoGuiInteractionEngine.execute` is robust against hanging (e.g., via a timeout mechanism).
+- `SchedulerManager._run_command` successfully uses the `timeout` argument in `subprocess.run`.
+- No regressions in existing functionality.
+- All tests pass.
+
+## Verification
+- Run `pytest` to ensure all existing tests pass.
+- Add/run tests (or verify existing ones) that specifically check for timeout handling in the interaction and scheduler modules.
+
+## Constraints
+- Do not introduce new heavy dependencies.
+- Follow the existing logging patterns.
+- Ensure that any new configuration parameters (like `interaction_timeout` or `scheduler_command_timeout`) are properly integrated into the config loading logic.

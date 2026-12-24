@@ -1,0 +1,30 @@
+# Task42_Predictive_Maintenance_and_Anomaly_Detection — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 18:50 UTC
+
+## Summary
+Реализован модуль `PredictiveMaintenanceEngine` через компонент `AnomalyDetector`. 
+
+Модуль:
+- Обнаруживает аномалии в результатах сканирования (высокий процент ошибок, низкое качество OCR) и в потоке событий телеметрии.
+- Интегрирован с `ScannerEngine` (через `observe_scan`) и `TelemetryClient` (через `observe_event`).
+- Поддерживает оповещения через `AlertingManager`.
+- Готов к интеграции с `RecoveryEngine` для превентивного восстановления.
+
+## Changes
+- `src/anomaly_detector.py` — создан новый модуль детектора аномалий.
+- `src/scanner.py` — интегрирован `AnomalyDetector` в цикл сканирования.
+- `src/telemetry.py` — интегрирован `AnomalyDetector` в `TelemetryClient` для отслеживания событий.
+- `tests/test_anomaly_detector.py` — добавлены модульные тесты для проверки логики обнаружения аномалий.
+
+## Verification
+- Команда: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest tests/test_anomaly_detector.py`
+- Результат: `4 passed in 0.16s`
+
+## Critical_Notes
+- Для полноценного "превентивного восстановления" необходимо определить специфические действия в `RecoveryEngine` для типов аномалий, обнаруженных детектором.
+- Текущая реализация использует скользящее окно (window size) для анализа трендов.
+
+## Questions / Required input
+Нет.

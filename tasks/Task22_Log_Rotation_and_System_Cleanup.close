@@ -1,0 +1,20 @@
+# Task 22: Log Rotation and System Cleanup - CLOSED
+
+## Summary
+The implementation and configuration for log rotation and system cleanup (Task 22) have been reviewed and verified.
+
+## Deliverables Reviewed
+- `config.example.json`: Verified configuration for pruning `runs`, `thumbs`, `notifs`, and `logs` based on age and maximum counts.
+- `src/cleanup.py`: Verified implementation of the pruning logic. It correctly handles:
+    - Pruning run directories by age (skipping active runs).
+    - Pruning Excel thumbnails by age.
+    - Pruning notifications and logs by age and count.
+    - Graceful error handling via logging.
+- `tests/test_cleanup.py`: All 4 unit tests passed.
+
+## Verification
+- Ran `.venv/Scripts/python -m pytest tests/test_cleanup.py` -> 4 passed.
+- Ran full suite `.venv/Scripts/python -m pytest` -> All tests passed.
+
+## Decision
+ACCEPTED. Task 22 is completed.

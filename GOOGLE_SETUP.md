@@ -1,29 +1,29 @@
-# Подключение Google Sheets — пошаговая инструкция
+# Connecting Google Sheets — Step-by-Step Instructions
 
-Это нужно один раз. После настройки данные будут попадать в одну и ту же таблицу при каждом запуске.
+This is a one-time setup. After configuration, data will be sent to the same spreadsheet with every run.
 
-## 1. Google Cloud: включить API
+## 1. Google Cloud: Enable APIs
 
-1. Откройте https://console.cloud.google.com/ и войдите в тот же Google-аккаунт, где лежит ваша таблица.
-2. Сверху выберите/создайте проект, например `FoundationControl`.
-3. Перейдите **APIs & Services → Library**, найдите и включите (**Enable**) оба API:
-   - **Google Sheets API** — для строк с данными;
-   - **Google Drive API** — для загрузки скриншотов и показа картинок в таблице.
+1. Open [https://console.cloud.google.com/](https://console.cloud.google.com/) and log in with the same Google account that owns your spreadsheet.
+2. Select or create a project, e.g., `FoundationControl`.
+3. Go to **APIs & Services → Library**, find and **Enable** both APIs:
+    - **Google Sheets API** — for writing data rows.
+    - **Google Drive API** — for uploading screenshots and displaying images in the sheet.
 
-Без Drive API строки публикуются, но загрузка PNG отключается. Превью всё равно доступны в локальном Excel `D:\temp\FoundationControl_images.xlsx`, а в `screens.picture` пишется ссылка на него.
+Without the Drive API, rows will be published, but image uploads will be disabled. Previews will still be available in the local Excel file `D:\temp\FoundationControl_images.xlsx`, and the `screens.picture` column will contain a link to it.
 
-### 1b. Куда класть картинки (обязательно)
+### 1b. Where to store images (Required)
 
-Сервисный аккаунт **не имеет своего storage quota**, поэтому не может сохранять PNG в обычном «My Drive». Нужна **Shared Drive** (доступна в Google Workspace; личный `@gmail.com` её создать не может):
+A Service Account **does not have its own storage quota**, so it cannot save PNGs to a regular "My Drive". You need a **Shared Drive** (available in Google Workspace; personal `@gmail.com` accounts cannot create them):
 
-1. В Google Drive создайте общий диск, например `FoundationControlMedia`.
-2. Нажмите название диска → **Manage members**.
-3. Добавьте email сервисного аккаунта из `.env` → поле `client_email`. В текущем проекте это:
+1. In Google Drive, create a Shared Drive, e.g., `FoundationControlMedia`.
+2. Click the drive name → **Manage members**.
+3. Add the email of the service account from your `.env` → `client_email` field. In the current project, it is:
    `agent2sheet@agent2sheet.iam.gserviceaccount.com`
-4. Роль: **Content Manager** (или Contributor — минимально достаточно для загрузки).
-5. Внутри общего диска создайте папку `FoundationControlScreens` и скопируйте её ID из адреса:
+4. Role: **Content Manager** (or Contributor — minimum required for uploading).
+5. Inside the Shared Drive, create a folder named `FoundationControlScreens` and copy its ID from the URL:
    `https://drive.google.com/drive/folders/<FOLDER_ID>`.
-6. В `config.json` (или в `config.example.json` для теста) укажите:
+6. In `config.json` (or `config.example.json` for testing), specify:
 
 ```json
 "sheets": {
@@ -35,44 +35,44 @@
 }
 ```
 
-Вместо `folder_id` можно задать `shared_drive_id` — тогда папка `FoundationControlScreens` будет создана/найдена автоматически в корне общего диска.
+Alternatively, you can specify `shared_drive_id` instead of `folder_id` — the `FoundationControlScreens` folder will be automatically created/found in the root of the Shared Drive.
 
-Если у вас личный Google-аккаунт без Shared Drive — скажите, сделаю вход через OAuth-пользователя (картинки будут загружаться от вашего имени).
+If you have a personal Google account without a Shared Drive — let us know, and we can implement OAuth user login (images will be uploaded on your behalf).
 
-## 2. Создать Service Account и скачать ключ
+## 2. Create Service Account and Download Key
 
 1. **APIs & Services → Credentials**.
 2. **+ CREATE CREDENTIALS → Service account**.
-3. Укажите имя, например `foundationcontrol-writer`, создайте.
-4. Нажмите на созданный аккаунт → вкладка **Keys** → **Add key → Create new key** → формат **JSON** → **Create**.
-5. Скачанный файл положите сюда:
+3. Enter a name, e.g., `foundationcontrol-writer`, and create it.
+4. Click on the created account → **Keys** tab → **Add key → Create new key** → format **JSON** → **Create**.
+5. Save the downloaded file here:
 
    ```
    G:\My Drive\Projects\FoundationControl\secrets\service_account.json
    ```
 
-   Папка `secrets/` уже в `.gitignore` — ключ не попадёт в репозиторий.
+   The `secrets/` folder is already in `.gitignore` — the key will not be committed to the repository.
 
-## 3. Дать сервисному аккаунту доступ к таблице
+## 3. Grant Service Account Access to the Spreadsheet
 
-1. Откройте `secrets/service_account.json` и скопируйте поле `client_email`. Пример:
-   `foundationcontrol-writer@my-project.iam.gserviceaccount.com`.
-2. Откройте вашу Google-таблицу → кнопка **Share**.
-3. Вставьте этот `client_email` и выдайте роль **Editor** (редактор). Не ваш личный email, а именно email сервисного аккаунта!
-4. Сохраните.
+1. Open `secrets/service_account.json` and copy the `client_email` field.
+   Example: `foundationcontrol-writer@my-project.iam.gserviceaccount.com`.
+2. Open your Google Spreadsheet → click **Share**.
+3. Paste this `client_email` and grant the **Editor** role. Do not use your personal email, use the service account email!
+4. Save.
 
-## 4. Узнать spreadsheet_id
+## 4. Find the spreadsheet_id
 
-Из адреса таблицы:
+From the spreadsheet URL:
 
 ```
 https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz123456789/edit#gid=0
                                        └──────────────── spreadsheet_id ────────────────┘
 ```
 
-## 5. Создать локальный config.json
+## 5. Create Local config.json
 
-Скопируйте `config.example.json` в `config.json` и измените блок:
+Copy `config.example.json` to `config.json` and update the block:
 
 ```json
 "sheets": {
@@ -87,50 +87,50 @@ https://docs.google.com/spreadsheets/d/1AbCdEfGhIjKlMnOpQrStUvWxYz123456789/edit
 }
 ```
 
-`config.json` тоже в `.gitignore`.
+`config.json` is also in `.gitignore`.
 
-## 6. Проверить соединение
+## 6. Test the Connection
 
-В PowerShell из папки проекта:
+In PowerShell from the project folder:
 
 ```powershell
 $env:PYTHONIOENCODING='utf-8'
 python -c "from src.config import load_config; from src.sheets import SheetsPublisher; c=load_config(); print(SheetsPublisher(c).service())"
 ```
 
-Если ошибки нет — подключение работает. Затем можно запустить полный прогон:
+If there are no errors, the connection is working. Then you can run a full cycle:
 
 ```powershell
 python -m src.run_all --dry-run --max-steps 4 --no-close
 ```
 
-## 7. Что появится в таблице
+## 7. What appears in the Spreadsheet
 
-Система создаст три листа, если их нет:
+The system will create three sheets if they don't exist:
 
-| Лист | Что хранит |
+| Sheet | Contents |
 |---|---|
-| `runs` | одна строка на запуск: run_id, время, статус, число экранов, dry_run, окно игры |
-| `screens` | один экран: run_id, seq, screen_id, путь к PNG, хеш, превью OCR |
-| `metrics` | всё распознанное: run_id, row_id, время, экран, источник, ключ, значение, исходная строка, confidence, needed |
-| `screens.picture` | ссылка `см. D:/temp/FoundationControl_images.xlsx`. Формула `=IMAGE(...)` в этом проекте не работает (#N/A), поэтому превью встроены в локальный Excel |
+| `runs` | one row per run: run_id, timestamp, status, screen count, dry_run, game window |
+| `screens` | one screen: run_id, seq, screen_id, PNG path, hash, OCR preview |
+| `metrics` | all recognized data: run_id, row_id, timestamp, screen, source, key, value, raw_line, confidence, needed |
+| `screens.picture` | link `see D:/temp/FoundationControl_images.xlsx`. The `=IMAGE(...)` formula does not work in Sheets (#N/A), so previews are embedded in the local Excel file |
 
-Повторный запуск **не дублирует** строки с тем же `run_id`.
+Subsequent runs will **not duplicate** rows with the same `run_id`.
 
-## Частые ошибки
+## 8. Common Errors
 
-| Симптом | Причина / решение |
+| Symptom | Cause / Solution |
 |---|---|
-| `403 Forbidden: The caller does not have permission` | Таблица не расшарена на `client_email` из JSON или не роль Editor |
-| `404 Not Found` | Неверный `spreadsheet_id` |
-| `Google Sheets API has not been used in project` | API не включён в разделе 1 |
-| `Google Drive API has not been used in project` | Включите **Drive API** в разделе 1 — иначе картинки не появятся |
-| В ячейке `picture` `#N/A` от `=IMAGE(...)` | Это ограничение Google Sheets в текущем проекте: даже публичные URL не отрисовываются. Откройте `D:\temp\FoundationControl_images.xlsx` — там превью встроены в лист `screens` |
-| `FileNotFoundError: secrets/service_account.json` | Ключ лежит не по тому пути |
-| Кириллица в консоли «кракозябрами» | `$env:PYTHONIOENCODING='utf-8'` перед командой |
+| `403 Forbidden: The caller does not have permission` | Spreadsheet is not shared with the `client_email` from the JSON, or the role is not Editor |
+| `404 Not Found` | Incorrect `spreadsheet_id` |
+| `Google Sheets API has not been used in project` | API not enabled in section 1 |
+| `Google Drive API has not been used in project` | Enable **Drive API** in section 1 — otherwise images won't appear |
+| In the `picture` cell, `#N/A` from `=IMAGE(...)` | This is a Google Sheets limitation in the current project: even public URLs are not rendered. Open `D:\temp\FoundationControl_images.xlsx` — previews are embedded in the `screens` sheet |
+| `FileNotFoundError: secrets/service_account.json` | Key is not in the correct path |
+| Cyrillic in the console is garbled | Run `$env:PYTHONIOENCODING='utf-8'` before the command |
 
-## Безопасность
+## 9. Security
 
-- Не публикуйте `service_account.json` и не отправляйте его в чат/репозиторий.
-- Если ключ утерян — удалите его в **IAM & Admin → Service Accounts → Keys** и создайте новый.
-- Давайте сервисному аккаунту доступ только к этой таблице.
+- Do not publish `service_account.json` or send it in chat/repository.
+- If the key is lost — delete it in **IAM & Admin → Service Accounts → Keys** and create a new one.
+- Grant the service account access ONLY to this specific spreadsheet.

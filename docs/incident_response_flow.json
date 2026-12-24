@@ -1,0 +1,60 @@
+{
+  "incident_response_flow": {
+    "version": "1.0",
+    "description": "Standardized flow for responding to system incidents in FoundationControl.",
+    "incident_types": [
+      {
+        "type": "CRITICAL_ERROR",
+        "severity": "HIGH",
+        "automated_actions": [
+          "Log error to Google Sheets",
+          "Send local alert notification",
+          "Attempt automated restart (if configured)"
+        ],
+        "manual_actions": [
+          "Check `data/logs/` for the latest error message",
+          "Verify system health via `data/health_status.txt`",
+          "Review `health_report.md` if an audit was recently run",
+          "Restart the service manually if automated restart fails"
+        ]
+      },
+      {
+        "type": "OCR_FAILURE",
+        "severity": "MEDIUM",
+        "automated_actions": [
+          "Log warning to system logs",
+          "Flag recent captures for manual review"
+        ],
+        "manual_actions": [
+          "Check if the target screen is obscured",
+          "Verify Tesseract OCR installation and PATH",
+          "Verify screen resolution and scaling settings"
+        ]
+      },
+      {
+        "type": "CONNECTIVITY_LOSS",
+        "severity": "MEDIUM",
+        "automated_actions": [
+          "Retry connection with exponential backoff",
+          "Log connectivity warning"
+        ],
+        "manual_actions": [
+          "Check internet connection",
+          "Verify Google Cloud service account credentials",
+          "Check if Ollama service is running"
+        ]
+      },
+      {
+        "type": "STORAGE_FULL",
+        "severity": "LOW",
+        "automated_actions": [
+          "Trigger manual cleanup of `data/runs/` and `data/logs/`"
+        ],
+        "manual_actions": [
+          "Verify `src/cleanup.py` is running as scheduled",
+          "Manually clear old data in `data/runs/` and `data/logs/`"
+        ]
+      }
+    ]
+  }
+}

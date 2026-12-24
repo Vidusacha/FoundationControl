@@ -1,0 +1,17 @@
+# Task23_Idempotency_and_Final_Hardening_Verification — Архитектор
+
+Status: accepted
+Accepted_at: 2026-12-23 10:30 UTC
+
+## Summary
+Все тесты (46/46) пройдены успешно, включая интеграционные тесты на идемпотентность и таймауты (`tests/test_integration_hardening.py`). 
+Механизмы ретраев, защиты от дубликатов в SQLite и устойчивости к ошибкам OCR/захвата подтверждены.
+`roadmap.md` обновлен: Шаг 12 помечен как завершенный.
+
+## Changes
+- Приняты результаты верификации Hardening.
+- Временный файл `test_timeout_util.py` удален.
+
+## Verification
+- `pytest` результат: 46 passed.
+- `roadmap.md`: Step 12 is `[x]`.

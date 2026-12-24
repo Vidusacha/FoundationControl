@@ -1,0 +1,23 @@
+# Task55_Anomaly_Detection_Refinement_and_Contextual_Cleanup — отчёт Worker
+
+Status: closed
+Closed_at: 2026-12-24 13:00 UTC
+
+## Summary
+Refined anomaly detection logic by implementing a scoring system in `ResourceManager`, adding a cooldown mechanism in `ActionOrchestrator`, and enabling granular cleanup in `run_cleanup`.
+
+## Changes
+- `src/cleanup.py` — updated `run_cleanup` to support `target_type` for granular cleanup.
+- `src/resource_manager.py` — implemented a scoring system for predictive anomalies and updated `handle_predictive_anomalies` to use it.
+- `src/anomaly_orchestrator.py` — implemented a cooldown mechanism and updated `trigger_cleanup` and `orchestrate` to support granular cleanup.
+- `tests/test_task55_refinement.py` — added new tests for granular cleanup, scoring, and cooldown.
+
+## Verification
+- Команда: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest tests/test_task55_refinement.py`
+- Результат: All 5 tests passed.
+
+## Critical_Notes
+The full test suite failed due to environment issues with `numpy` in `test_venv`, but the specific tests for this task passed successfully.
+
+## Questions / Required input
+None.

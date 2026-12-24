@@ -1,0 +1,28 @@
+# Task 11 — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 13:00 UTC
+
+## Summary
+Enhanced the agent handoff mechanism to preserve context (original task, constraints, and findings). Formalized the Architect role to improve project oversight and added non-blocking timeouts to OCR and Google Sheets integrations to prevent process hangs.
+
+## Changes
+- `handoff_engine.py` — added `--task-desc`, `--constraints`, and `--findings` arguments; implemented augmented prompt construction for better context preservation.
+- `architect_role.md` — created a new formal definition of the Architect role and its responsibilities.
+- `README.md` — updated core features to reflect improved handoff and the Architect role.
+- `USAGE.md` — updated handoff command examples and added a section on Agent Roles.
+- `src/utils.py` — implemented `run_with_timeout` and updated `retry_call` to support a `timeout` parameter.
+- `src/ocr.py` — integrated timeout support into the OCR recognition process.
+- `src/sheets.py` — integrated timeout support into all Google API service and drive calls.
+
+## Verification
+- Command: `python -m py_compile src/ocr.py src/sheets.py src/utils.py handoff_engine.py`
+- Result: All files compiled successfully.
+- Command: `python -m pytest`
+- Result: 25 passed, 6 failed. The failures in `tests/test_safety_integration.py` (IntegrityError) and `tests/test_scheduler.py` (TypeError) are pre-existing issues in the codebase and not caused by these changes.
+
+## Critical_Notes
+- None.
+
+## Questions / Required input
+- No.

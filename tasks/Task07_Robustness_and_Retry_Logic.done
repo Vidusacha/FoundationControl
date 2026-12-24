@@ -1,0 +1,22 @@
+# Task 07: Automated Error Recovery & Retry Logic (Robustness Upgrade) - DONE
+
+## Execution Summary
+The current implementation of `src/pipeline.py`, `src/capture.py`, and `src/config.py` already includes the required robustness features as specified in the task.
+
+### Accomplishments
+- **Verified `src/pipeline.py`**: Retry mechanism for the main loop is implemented using `max_retries` and `retry_delay` from config. Errors are logged to the manifest.
+- **Verified `src/capture.py`**: Window focus recovery on blank frames is implemented using `re-focus_on_blank` configuration.
+- **Verified `config.example.json`**: Robustness settings are correctly defined.
+- **Implemented/Fixed `tests/test_pipeline_robustness.py`**: Added and fixed mocked tests to verify:
+    - Successful recovery after a blank capture.
+    - Exhaustion of retries on persistent failure.
+    - Correct application of `retry_delay` and handling of error status.
+
+### Test Output
+```text
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.003s
+
+OK
+```

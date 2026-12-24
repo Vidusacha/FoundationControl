@@ -1,0 +1,20 @@
+# Task18 — отчёт Архитектора
+
+Status: completed
+
+## Summary
+Реализация модуля расписания (Scheduling) завершена. Добавлен `SchedulerManager` для управления задачами Windows через `schtasks.exe`, расширен CLI в `foundation_ctl.py` и добавлены тесты.
+
+## Findings
+- **Соответствие цели:** Решение полностью реализует задачи по созданию задач в планировщике Windows (daily, hourly, on logon) и интеграции их в CLI.
+- **Полнота:** Поддержка частоты (1, 2, 4 раза в день) реализована через маппинг на `HOURLY` с интервалами. Аргументы для `handoff_engine.py` корректно передаются через `kwargs`.
+- **Простота:** Код `SchedulerManager` использует стандартный `subprocess` и лаконично оборачивает `schtasks`.
+- **Совместимость:** Изменения в сигнатуре `create_handoff_task` учтены в CLI.
+- **Проверяемость:** Все основные сценарии покрыты тестами в `tests/test_scheduler.py`.
+
+## Verification
+- `pytest tests/test_scheduler.py` — 8 passed.
+- Проверка логики формирования команд `schtasks` в тестах (hourly, daily, onlogon, frequency mapping) прошла успешно.
+
+## Рекомендуемый вариант
+Задача принята без изменений. Переходим к шагу 12 (Харденинг).

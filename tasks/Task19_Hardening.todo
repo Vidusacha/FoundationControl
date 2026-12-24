@@ -1,0 +1,39 @@
+# Task19: Hardening (Укрепление системы)
+
+## Goal
+Implement robustness features to make the FoundationControl pipeline production-ready and reliable.
+
+## Context
+The core pipeline (Scan $\to$ Graph $\to$ Decision $\to$ Safety $\to$ Interaction $\to$ Wait) is operational. However, it currently lacks formal error recovery, resource management, and automated cleanup. We need to transition from a "working prototype" to a "resilient system".
+
+## Files to read
+- `design.md`
+- `src/pipeline.py`
+- `src/interaction.py`
+- `src/capture.py`
+- `src/run_all.py`
+- `src/logging_setup.py`
+- `src/scheduler_manager.py`
+
+## Scope
+- **Retries & Timeouts:** Implement retry logic for critical operations (OCR recognition, interaction attempts, and potentially file I/O) and enforce timeouts for external process calls.
+- **Idempotency:** Ensure that creating tasks, saving runs, or updating the graph can be safely repeated without causing duplicate entries or errors.
+- **Log Management:** Implement log rotation using `logging.handlers.RotatingFileHandler` to prevent logs from consuming excessive disk space.
+- **Resource/Storage Policy:** Implement a mechanism to clean up old screenshots, runs, and temporary files (e.g., a "retention policy").
+- **Error Notification:** Improve error reporting so that failures in the pipeline are clearly flagged in the manifest and logs (beyond just `status=error`).
+
+## Acceptance criteria
+- [ ] Log files rotate automatically after reaching a certain size.
+- [ ] Critical operations (like OCR or a single interaction step) have a retry mechanism.
+- [ ] Running the system multiple times (e.g., creating the same scheduled task) does not produce errors.
+- [ ] A way to prune old data (runs, screenshots) is implemented.
+- [ ] All components handle timeouts gracefully instead of hanging indefinitely.
+
+## Verification
+- Run `src/run_all.py` and confirm that logs rotate and errors are caught/retried.
+- Simulate a failure (e.g., mock a `PermissionError` or a timeout) to verify recovery logic.
+- Verify that creating a task that already exists (via `scheduler_manager`) is handled gracefully.
+
+## Constraints
+- Do not compromise the existing "Safety Lock" (`safety_mode.lock`) mechanism.
+- Maintain compatibility with the current `config.json` structure.

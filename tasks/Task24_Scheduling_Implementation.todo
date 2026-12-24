@@ -1,0 +1,38 @@
+# Task24: Implementation of Scheduling (Step 11)
+
+## Goal
+Implement a mechanism to schedule the execution of the `run_all.py` pipeline using Windows Task Scheduler (`schtasks`), fulfilling the requirements from Step 11 of the roadmap.
+
+## Context
+The system has reached a state of high stability (Hardening completed in Task 23). The user previously postponed the scheduling feature, but it is now ready for implementation to allow autonomous operation.
+
+## Files to read
+- `roadmap.md`
+- `src/run_all.py`
+- `src/config.py`
+- `tasks/Task23_Idempotency_and_Final_Hardening_Verification.done`
+
+## Scope
+- Create a utility (e.g., `src/scheduler.py` or a CLI command in `run_all.py`) to manage Windows tasks.
+- The utility should support:
+  - Registering a task to run `python -m src.run_all`.
+  - Configuring frequency (e.g., 1, 2, or 4 times a day).
+  - Setting the trigger to "At log on" as per Step 11 requirements.
+  - Unregistering/deleting the task.
+- Integrate with `config.json` or `.env` for task settings if needed.
+- Ensure the task runs in the correct environment (activated venv).
+
+## Acceptance criteria
+- A new command or script can successfully add a task to Windows Task Scheduler.
+- The registered task correctly triggers the pipeline.
+- The task can be removed without leaving remnants.
+- The "At log on" requirement is met.
+
+## Verification
+- Run `schtasks /query /tn "FoundationControl_Task"` to verify registration.
+- Use `schtasks /run /tn "FoundationControl_Task"` to verify execution.
+- Verify that the task uses the correct Python interpreter from `.venv`.
+
+## Constraints
+- Use `schtasks` via `subprocess` or similar.
+- Do not attempt to run the task automatically; only implement the management mechanism.

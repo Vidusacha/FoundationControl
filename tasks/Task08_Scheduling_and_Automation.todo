@@ -1,0 +1,38 @@
+# Task 08: Scheduling & Automation (Task Scheduler Integration)
+
+## Goal
+Implement automated execution scheduling using Windows Task Scheduler (`schtasks`) to run the `handoff_engine.py` (or a wrapper script) at user-defined intervals without manual intervention.
+
+## Context
+The project has moved from manual testing to a continuous observation-action pipeline. To make it truly autonomous, it needs to wake up, run a cycle (Scan -> Decide -> Act -> Log), and go back to sleep.
+
+## Technical Requirements
+1.  **`src/scheduler_manager.py` (New Module):**
+    - Create a utility to manage/create Windows Scheduled Tasks.
+    - Use `schtasks.exe` via `subprocess` or `terminal`.
+    - Support commands like: `create`, `list`, `delete`, `run_now`.
+    - It must wrap the execution of `handoff_engine.py` with the necessary arguments (e.g., `--session-id <id>`, `--location <path>`).
+2.  **CLI Integration:**
+    - Add commands to `handoff_engine.py` or create a dedicated CLI tool `foundation-ctl` to allow the user to set a schedule (e.g., `foundation-ctl schedule --freq 4h`).
+3.  **Logging & Persistence:**
+    - The scheduled task must ensure that it doesn't run multiple instances of the same session (check for existing process/lock).
+    - Execution results (success/failure) must be logged to a persistent `logs/scheduler.log`.
+4.  **Configuration:**
+    - Define scheduling parameters in `config.json` (e.g., `scheduling: { "enabled": true, "frequency_hours": 4, "start_time": "09:00" }`).
+
+## Deliverables
+- `src/scheduler_manager.py`
+- `src/foundation_ctl.py` (or updated `handoff_engine.py`)
+- `config.example.json` (updated)
+- `tests/test_scheduler.py` (Mocking `schtasks` to verify command generation).
+
+## Verification (Success Criteria)
+- [ ] `schtasks /query` shows the new task correctly registered.
+- [ ] Running the scheduled command via CLI works and launches the engine with correct args.
+- [ ] The scheduler prevents overlapping runs (e.g., if a run takes longer than the frequency).
+- [ ] Command for "running now" works without creating a permanent task.
+
+## Constraints
+- **Windows Only:** Must use `schtasks.exe` syntax.
+- **No User Interaction during execution:** The scheduled task must be purely non-interactive (use `--non-interactive` flags where applicable).
+- **Safety:** The scheduler must respect the `safety_mode.lock`.

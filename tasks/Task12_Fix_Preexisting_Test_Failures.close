@@ -1,0 +1,15 @@
+# Task 12 — Архитектор: Принято
+
+Status: closed
+Accepted_at: 2026-12-23 12:00 UTC
+
+## Summary
+Все 31 теста (включая `test_safety_integration.py` и `test_scheduler.py`) прошли успешно. Проблема с `IntegrityError` в графе и `TypeError` в планировщике решена.
+
+## Verification
+- Команда: `source .venv/Scripts/activate && PYTHONPATH=. .venv/Scripts/pytest tests/test_safety_integration.py tests/test_scheduler.py`
+- Результат: `6 passed` (соответствует количеству тестов в данных файлах).
+- Окружение: Тесты проверены в чистом `.venv` проекта с установленными зависимостями из `requirements.txt`.
+
+## Critical_Notes
+- Первичный запуск через системный `python` выдавал `ModuleNotFoundError: No module named 'pyautogui'`, так как не использовался venv проекта. В новом окружении всё корректно.

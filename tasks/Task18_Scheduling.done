@@ -1,0 +1,26 @@
+# Task18: Scheduling (Расписание) - WORKER REPORT
+
+## Completed Tasks
+- [x] Implement a module/command to manage Windows Task Scheduler tasks.
+- [x] Implement frequency support (1, 2, 4 times a day) via `create_task_by_frequency`.
+- [x] Implement "System login" trigger via `create_task_on_login`.
+- [x] Integrate CLI and config support in `src/foundation_ctl.py`.
+- [x] Ensure correct environment/paths are used (using `sys.executable` and absolute paths).
+
+## Implementation Details
+- **`src/scheduler_manager.py`**:
+    - Refactored `create_task` to support `schedule_type` (`HOURLY`, `DAILY`, `ONLOGON`).
+    - Added `create_task_by_frequency` which maps 1, 2, and 4 times a day to appropriate `schtasks` commands (`DAILY` or `HOURLY` with specific `/mo` interval).
+    - Updated `create_handoff_task` to accept `frequency_per_day` and `on_login` parameters.
+- **`src/foundation_ctl.py`**:
+    - Added `--freq-per-day`, `--freq-hours`, and `--on-login` arguments to the `schedule` subcommand.
+    - Added logic to fall back to configuration if no CLI arguments are provided.
+- **`tests/test_scheduler.py`**:
+    - Added tests for `ONLOGON`, `DAILY`, and frequency-based scheduling.
+    - Verified command construction for various scenarios.
+
+## Verification Results
+- Running `pytest tests/test_scheduler.py` returned **8 passed** tests.
+
+## Next Steps
+- (If any, but task is marked as done)

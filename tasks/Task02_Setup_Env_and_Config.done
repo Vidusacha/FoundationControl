@@ -1,0 +1,31 @@
+# Task02_Setup_Env_and_Config — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-21 16:29 UTC
+
+## Summary
+Добавлен механизм `.env` без новых зависимостей. Существующий `.env` не перезаписан: к нему дописаны пять ключей `OPENCODE_*` с абсолютным путём к CLI. `handoff_engine.py` научился читать `.env` из `PROJECT_DIR` встроенным парсером (`KEY=VALUE`, комментарии `#`, пробелы вокруг `=`, необязательные кавычки, пропуск невалидных строк). Приоритет значений: аргумент CLI → переменная процесса → `.env` → встроенный fallback. Bootloader без аргументов теперь берёт настройки из `.env`.
+
+## Changes
+- `.env` — добавлены строки `OPENCODE_CLI`, `OPENCODE_LAUNCHER_MODEL`, `OPENCODE_LAUNCHER_AGENT`, `OPENCODE_LAUNCHER_TITLE`, `OPENCODE_LAUNCHER_PROMPT=`; прежнее содержимое сохранено без изменений.
+- `handoff_engine.py` — добавлены `ENV_PATH`, `FALLBACKS`, `load_env()`, `get_setting()`; `argparse`-умолчания заменены на `None`, чтобы отличать отсутствие флага; в `main()` значения model/agent/title/prompt/CLI резолвятся через `get_setting()`. Многострочное значение `GAcc_json` в `.env` парсером не повреждается и в отчёт не попадает.
+
+## Verification
+- `python -m py_compile handoff_engine.py` → `compile=ok`.
+- `python -c "import handoff_engine as h; print({k:v for k,v in h.load_env().items() if k.startswith('OPENCODE')})"` → все пять ключей прочитаны; `OPENCODE_CLI` — абсолютный путь.
+- `python -c "from src.config import load_config; print(load_config()['sheets']['enabled'])"` → `True` (существующая конфигурация Google после дописывания `.env` не сломана).
+
+test_results (проверка приоритета CLI > .env > Defaults):
+- Без флагов, `--dry-run` → заголовок `FoundationControl Session`, agent `build`, model `qwen3.8:27b`, CLI из `.env`; exit 0.
+- С `--model ollama/cli-wins:1 --agent cli-agent --title 'CLI wins' --dry-run` → в POST ушли именно CLI-значения (`providerID=ollama`, `id=cli-wins:1`, `agent=cli-agent`, `title=CLI wins`); exit 0.
+- С `$env:OPENCODE_LAUNCHER_TITLE='ENV wins'` и без `--title` → заголовок `ENV wins`; exit 0 (переменная процесса приоритетнее `.env`).
+- Синтетический `.env` с `# comment`, `  OPENCODE_LAUNCHER_AGENT =  spaced-agent  `, `OPENCODE_LAUNCHER_TITLE='Quoted Title'` и строкой без `=` → распарсено `{'OPENCODE_LAUNCHER_AGENT': 'spaced-agent', 'OPENCODE_LAUNCHER_TITLE': 'Quoted Title'}`.
+- Реальный вызов без флагов, только `--session-id ses_task02_env_verify` → exit 0; `GET /api/session/ses_task02_env_verify` подтвердил title/agent/model из `.env`; сессия удалена через `api delete`, exit 0.
+
+## Critical_Notes
+- Новых зависимостей нет (только стандартная библиотека).
+- Парсер намеренно пропускает строки без `=`; многострочное JSON-значение `GAcc_json` остаётся в `.env` как есть и не используется лаунчером.
+- `.env` остаётся чувствительным файлом (содержит данные сервисного аккаунта); в `.done` и логи секреты не включены.
+
+## Questions / Required input
+- Нет.

@@ -1,0 +1,31 @@
+# Task23_Idempotency_and_Final_Hardening_Verification — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 10:00 UTC
+
+## Summary
+Завершен финальный этап верификации устойчивости системы (Hardening). Проверены механизмы ретраев (retries), таймаутов (timeouts) и идемпотентности (idempotency) как в отдельных компонентах, так и в интегрированном цикле.
+
+## Changes
+- `tests/test_integration_hardening.py` — добавлен новый тестовый файл для проверки интеграции `ScannerEngine` + `GraphManager` на идемпотентность и проверки таймаутов в `Pipeline.interact`.
+- `roadmap.md` — Шаг 12 помечен как завершенный `[x]`.
+
+## Verification
+- **Simulate Pipeline Failures:**
+    - Команда: `.venv/Scripts/python -m pytest tests/test_pipeline_robustness.py` и `tests/test_integration_hardening.py`.
+    - Результат: `tests/test_pipeline_robustness.py` успешно подтверждает ретраи на `blank_capture` и ошибках OCR. `tests/test_integration_hardening.py` подтверждает, что `Pipeline` корректно прерывает выполнение при `step_timeout` во время взаимодействия.
+- **Verify Integrated Idempotency:**
+    - Команда: `.venv/Scripts/python -m pytest tests/test_integration_hardening.py`.
+    - Результат: `test_integrated_idempotency_scan_loop` подтверждает, что при повторном сканировании одного и того же кадра `ScannerEngine` не создает дубликатов `screen_id` и `elements` в SQLite.
+- **Verify Cleanup Robustness:**
+    - Команда: `.venv/Scripts/python -m pytest tests/test_cleanup.py`.
+    - Результат: Тесты подтверждают корректную работу очистки по возрасту, количеству и ротации логов.
+- **Finalize Step 12:**
+    - Результат: `roadmap.md` обновлен.
+
+## Critical_Notes
+- Все тесты проходят успешно. Система готова к работе в условиях нестабильного соединения или медленного отклика OCR.
+- Нет.
+
+## Questions / Required input
+Нет.

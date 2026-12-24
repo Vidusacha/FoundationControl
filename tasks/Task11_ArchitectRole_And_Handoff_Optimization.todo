@@ -1,0 +1,23 @@
+# Task 11: Architect Role Formalization and Handoff Optimization
+
+## Goal
+Improve the reliability and context preservation of the agent handoff mechanism and formally define the Architect's role to ensure better project oversight.
+
+## Context
+Current handoff via `handoff_engine.py` is "thin"—it essentially sends a generic "Handoff complete" message without passing the original user intent, specific constraints, or the research/findings gathered during the previous session. This leads to context loss. Additionally, the Architect role is currently implicit and lacks a formal contract/prompt.
+
+## Requirements
+- **Handoff Improvement:** Modify `handoff_engine.py` to include the original task description, constraints, and a summary of the previous agent's work/findings in the new session's context.
+- **Architect Role:** Formalize the Architect's prompt/configuration following the guidelines in `ARCHITECT_AGENT_REVIEW.md`.
+- **Documentation:** Update `README.md` and `USAGE.md` to reflect the new handoff/architectural workflow.
+- **Hardening Follow-up:** Address the lack of timeouts in `src/ocr.py` and `src/sheets.py` to prevent process hangs.
+
+## Acceptance Criteria
+- [ ] `handoff_engine.py` successfully passes context (task, constraints, research) to the new agent.
+- [ ] The new agent (Architect) can see the context and correctly identifies its responsibilities.
+- [ ] `README.md` and `USAGE.md` are updated and accurate.
+- [ ] `src/ocr.py` and `src/sheets.py` have non-blocking timeouts for external calls.
+
+## Constraints
+- Do not change the core agent orchestration logic in a way that breaks existing automation.
+- Ensure the new handoff mechanism is robust against different model providers/IDs.

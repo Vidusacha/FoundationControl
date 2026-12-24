@@ -1,0 +1,31 @@
+# Task 03: Core Scanner Implementation (Worker Report)
+
+Status: completed
+Completed_at: 2026-12-21 17:11 UTC
+
+## Summary
+Реализован пассивный `ScannerEngine`: снимок окна через `capture.py` (без фокуса и без кликов), отпечаток через `fingerprint.py`, прямое распознавание через `ocr.py`, запись/обновление графа через `graph_manager.py`. Повторный скан того же экрана не создаёт дубликат: добавляются только новые элементы, связанные с существующим узлом `screens`. `dry_run` ничего не пишет в БД и сообщает, что было бы добавлено; пустые кадры и ошибки OCR возвращаются как статусы `blank`/`error`, а не исключением. Каждый не-dry скан выполняется одной транзакцией SQLite.
+
+## Changes
+- `src/scanner.py` — создан: класс `ScannerEngine`, метод `scan_screen(window_info, config=None, dry_run=None)`, фильтрация слов по `min_confidence` и `tracking.ignore_labels`, преобразование bounding box в `left,top,width,height`, confidence в диапазон 0..1, structured result (`status`, `fingerprint`, `ocr_text`, `elements`, `graph`, `warnings`).
+- `src/graph_manager.py` — расширен без нарушения совместимости: колонка `elements.confidence` с миграцией для существующих БД, индекс по `screens.fingerprint`, новый метод `apply_scan(...)` — Atomарная вставка/обновление экрана, дедупликация элементов, опциональная запись перехода.
+- `config.example.json` — добавлен раздел `scanner` (`db_path`, `shots_dir`, `dry_run`, `mode`, `min_confidence`, `description`).
+- `tasks/Task03_Core_Scanner.todo` — не трогался; маркер `.doing` создан отдельным пустым файлом и после отчёта переименован в `.done`.
+
+## Verification
+- `python -m compileall -q src` → `compile: ok`.
+- `python -m unittest discover -s tests -q` → `Ran 2 tests ... OK`.
+- `PYTHONPATH=<project> python <temp>/test_scanner_task03.py` — сканирование реально сохранённого кадра `data/runs/20261221_130045/shots/000_base.png` через настоящий Tesseract; `capture_window` подменён копированием файла, окно/игра не трогались.
+- `test_results`:
+    - Первый скан: `status=ok`, `fingerprint=84be9b2f4304551e4d8bf72ec957317790ba68a2edd8e0d5e7b756ef76f46ac5`, `graph={screen_created: true, elements_added: 237, dry_run: false}`, `screen_id=ca1a6b06-77ea-4389-8a58-4f9ad9d3cbd3`.
+    - Проверка SQLite: `screens=1`, `elements=237`, `transitions=0`, колонка `confidence` присутствует; пример элемента `('5', '16,7,15,15', 'text', 0.69)`.
+    - Второй скан того же кадра: `screen_created=false`, `elements_added=0`, тот же `screen_id` — дедупликация работает.
+    - Dry run: `status=ok`, `graph={dry_run: true, would_add_elements: 237, screen_created: null}`, файл БД не создан.
+    - Пустой чёрный кадр: `status=blank`, `warnings=['blank_capture']`, БД не изменилась.
+
+## Critical_Notes
+- Сканер строго пассивен: `capture_window(..., focus=False)`, нет импорта `pyautogui`, нет кликов и нажатия `Esc`; игра не запускалась и не закрывалась.
+- Тест использовал синтетический `WindowInfo` и сохранённый PNG; живой игровой процесс в этой задаче не использовался.
+
+## Questions / Required input
+- Нет.

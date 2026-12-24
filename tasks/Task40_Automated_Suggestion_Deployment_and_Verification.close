@@ -1,0 +1,21 @@
+# Task40_Automated_Suggestion_Deployment_and_Verification — закрытие задачи
+
+Status: closed
+Closed_at: 2026-12-23 18:15 UTC
+
+## Summary
+Механизм автоматического импорта и применения предложений по восстановлению (из `recovery_suggestions.json`) успешно реализован и протестирован. 
+
+## Verification
+- **Unit/Integration Tests:** `tests/test_recovery.py` — 15/15 passed.
+- **Functionality:**
+    - `ActionRegistry` и `SuggestionLoader` работают корректно.
+    - `RecoveryEngine.load_suggestions` успешно сопоставляет ошибки и действия.
+    - `RecoveryEngine.attempt_recovery` поддерживает `dry_run` и записывает `automated: True` в логи/телеметрию.
+    - `RecoveryEngine.analyze_telemetry` находит паттерны и сохраняет предложения.
+    - `add_mapping` корректно дополняет существующие маппинги.
+
+## Final State
+- `src/suggestions.py` — новый модуль.
+- `src/recovery.py` — расширен возможностями автоматизации.
+- `tests/test_recovery.py` — расширен тестами интеграции.

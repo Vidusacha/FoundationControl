@@ -1,0 +1,33 @@
+# Task 03: Implementation of the Core Scanner Engine (Integration)
+
+## Goal
+Implement `src/scanner.py` as the central engine that orchestrates `capture.py`, `ocr.py`, `fingerprint.py`, and `graph_manager.py` to build the Game State Graph in the SQLite database.
+
+## Context
+Task 01 provided the SQLite/Fingerprint core. Task 02 provided the Environment. Now we need the "brain" that actually populates the data. Unlike `crawler.py` (which clicks through a game), the `ScannerEngine` is meant for **observation** and **targeted scanning** to populate the Graph without side effects.
+
+## Technical Requirements
+1. **`ScannerEngine` Class**:
+   - `scan_screen(window_info, config)`:
+     - Takes a screenshot via `capture.py`.
+     - Generates a unique ID via `fingerprint.py`.
+     - Extracts text/elements via `ocr.py`.
+     - Checks existence in SQLite via `graph_manager.py`.
+     - **If New Screen**: Creates a new Node in the graph.
+     - **If Existing Screen**: Checks for new interactive elements (buttons/text) and links them.
+2. **Integration Logic**:
+   - Ensure the data extracted (text, bounding boxes, confidence) is correctly mapped to the SQLite schema (Nodes $\to$ Screens, Edges $\to$ Transitions/Buttons).
+3. **Robustness**:
+   - Handle blank captures/OCR failures gracefully.
+   - Implement a "dry_run" mode that only reports what *would* be added to the DB.
+
+## Deliverables
+- `src/scanner.py`.
+- `Task03_Core_Scanner.done` containing:
+    - Summary of the engine's logic.
+    - `test_results` (verify that running a scan actually adds a node to the SQLite DB).
+
+## Constraints
+- **DO NOT CLICK**: The scanner must be strictly passive (read-only regarding the game state).
+- **No heavy dependencies**: Use only what's already in the project.
+- **Atomicity**: Each scan should be a single logical transaction in the DB.

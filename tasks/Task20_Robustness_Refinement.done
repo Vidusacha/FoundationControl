@@ -1,0 +1,24 @@
+# Task20: Robustness Refinement (Timeouts & Retries) — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 12:00 UTC
+
+## Summary
+Реализованы механизмы тайм-аутов и повторных попыток для критических компонентов: движка взаимодействия (`PyAutoGuiInteractionEngine.execute`) и менеджера планировщика (`SchedulerManager._run_command`). Это устраняет уязвимости к зависаниям, выявленные в Task 19.
+
+## Changes
+- `config.json` — добавлены параметры `interaction_seconds` и `scheduler_command_seconds` в секцию `hardening.timeouts`.
+- `src/interaction.py` — метод `execute` теперь использует `retry_call` из `src.utils` с поддержкой тайм-аута и количества попыток, настраиваемых через конфиг.
+- `src/scheduler_manager.py` — метод `_run_command` обновлен для поддержки `timeout` в `subprocess.run`. Все вызывающие методы (`create_task`, `delete_task`, `list_tasks`, `run_now` и др.) теперь также принимают необязательный параметр `timeout`.
+- `tests/test_interaction.py` — обновлены тесты и добавлен тест на проверку использования `retry_call` с тайм-аутом.
+- `tests/test_scheduler.py` — обновлены тесты и добавлен тест на корректную обработку `subprocess.TimeoutExpired` в `create_task`.
+
+## Verification
+- Команда: `.venv/Scripts/python -m pytest`
+- Результат: 38 passed (все тесты прошли успешно).
+
+## Critical_Notes
+- Нет.
+
+## Questions / Required input
+- Нет.

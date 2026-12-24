@@ -1,0 +1,32 @@
+# Task 25: Long-term Autonomous Stability Test
+
+## Goal
+Verify the system's stability, resource usage, and error recovery when running unattended via the Windows Scheduler over an extended period.
+
+## Context
+The scheduling engine is implemented (Task 24). The core pipeline is hardened (Task 12-23). Now we must transition from "it works on my machine" to "it works in the wild" without human supervision.
+
+## Tasks
+1. [ ] **Test Configuration**: Create a specific test configuration (or use a sub-set of current `config.json`) that schedules 4 runs per day (e.g., every 6 hours) for a period of 48-72 hours.
+2. [ ] **Deployment**: Use `src/foundation_ctl.py schedule` to register these tasks in Windows.
+3. [ ] **Monitoring Setup**: Ensure the `watcher.py` is active to monitor task lifecycle and log events to `tasks/watcher_log.txt`.
+4. [ ] **Execution & Observation**:
+    - Observe the execution of the first few cycles.
+    - Monitor `data/logs/` for any unexpected crashes or `PermissionError`.
+    - Monitor `data/runs/<run_id>/manifest.json` and `manifest.errors` to ensure every run either completes or fails gracefully with a logged error.
+5. [ ] **Resource Audit**:
+    - Check if memory usage of the Python processes stays stable.
+    - Check if the SQLite database (`data/game_graph.sqlite`) remains uncorrupted after multiple concurrent or sequential runs.
+    - Check if file storage (images, logs) grows at a manageable rate.
+6. [ ] **Error Recovery Verification**: Manually simulate a failure (e.g., block a directory or kill the game process) and verify the system logs the error and doesn't leave hanging scheduled tasks or corrupted state.
+7. [ ] **Final Report**: Summarize the stability, log errors, resource growth, and any required hardening fixes.
+
+## Deliverables
+1. A summary report in `tasks/Task25_Autonomous_Stability_Test.done`.
+2. Updated `design.md` if any new stability/resource management protocols are needed.
+3. If issues are found, a new `.todo` task for specific fixes.
+
+## Constraints
+- Do NOT use the production `config.json` if it contains sensitive credentials for a live environment (use a test config).
+- Ensure `safety_mode.lock` is NOT used during the test unless specifically testing the recovery from it.
+- The test must be able to be stopped by the user at any time.

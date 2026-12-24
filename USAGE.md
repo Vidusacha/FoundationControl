@@ -1,31 +1,41 @@
 # Usage Guide
 
-## Running the Project
+## Scheduling the Pipeline
 
-### 1. Basic Execution (Dry Run)
-To perform a simulation without making real clicks or capturing images:
+You can schedule the full automation pipeline to run automatically using `foundation_ctl.py`.
+
+### 1. Schedule the Full Pipeline
+To run the `run_all.py` pipeline (e.g., 4 times a day):
 ```powershell
-python -m src.run_all --dry-run --max-steps 5
+python -m src.foundation_ctl schedule --name "Foundation_Pipeline" --type pipeline --freq-per-day 4
 ```
 
-### 2. Real Execution
-To run the full cycle (clicks, capture, etc.):
+To run the pipeline on system login:
 ```powershell
-python -m src.run_all --real-clicks --max-steps 10
+python -m src.foundation_ctl schedule --name "Foundation_Pipeline" --type pipeline --on-login
 ```
 
-### 3. Agent Handoff (Orchestration)
-To initiate the automated transition from the Orchestrator (Gemma) to the Software Engineer (Qwen):
+### 2. Schedule Handoff Engine
+To schedule the `handoff_engine.py` (e.g., 2 times a day with specific model):
 ```powershell
-python G:/My Drive/Projects/FoundationControl/handoff_engine.py ollama/gemma4:26b
+python -m src.foundation_ctl schedule --name "Handoff_Task" --type handoff --freq-per-day 2 --model "ollama/qwen3.8:27b"
 ```
 
-## Configuration
+### 3. Manage Tasks
+- **List all tasks**: `python -m src.foundation_ctl list`
+- **Run a task now**: `python -m src.foundation_ctl run-now --name "TaskName"`
+- **Delete a task**: `python -m src.foundation_ctl delete --name "TaskName"`
 
-- **`config.json`**: Main configuration for window names, OCR settings, and crawler behavior.
-- **`.env`**: Stores sensitive data like Google Service Account JSON and Spreadsheet IDs.
+## Roles
+- **Architect**: Responsible for design and oversight. Defined in `architect_role.md` and governed by `ARCHITECT_AGENT_REVIEW.md`.
+- **Executor (Worker)**: Responsible for implementing tasks according to the Architect's plan.
+
+## Safety Rules
+- **Deny-Logic**: The system has built-in protection against clicking forbidden buttons (e.g., Logout, Exit, Purchase).
+- **OCR Verification**: The system performs OCR before every click to prevent accidental actions.
+- **Manual Override**: If a potentially dangerous action is detected, the system will log it as a "blocked target" instead of clicking.
 
 ## Data Management
 - **Local Runs**: All capture data is stored in `data/runs/<run_id>/`.
-- **Excel Master**: The primary data file is located at `D:\temp\FoundationControl_progress.xlsx`.
+- **Excel Master**: The primary data file (runs, screens, metrics) is defined in `config.json` (defaults to `data/progress.xlsx`). For image previews, a local Excel file (e.g., `D:\temp\FoundationControl_images.xlsx`) is used.
 - **Syncing**: Use the `sync` command (if implemented) or wait for the automatic trigger in `run_all.py`.

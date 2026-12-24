@@ -1,0 +1,23 @@
+# Worker Report: Task 37 - Operational Hardening and External Alerting
+
+## Completed Tasks:
+- [x] Implement `WebhookNotificationDriver` in `src/telemetry.py` using `requests`.
+- [x] Update `AlertingManager` to support multiple drivers and add `notify_critical`.
+- [x] Add performance profiling to `src/pipeline.py` (tracking `scan`, `update_graph`, `decide`, `interact`).
+- [x] Create new telemetry event type `perf_metric`.
+- [x] Implement a report generator in `src/report_generator.py` to summarize average times per step.
+- [x] Update `src/dashboard.py` to display performance metrics.
+- [x] Fix bug in `src/run_all.py` regarding error alerting.
+- [x] Update `config.example.json` with new hardening and alerting configurations.
+- [x] Add and pass all tests in `tests/test_telemetry.py`.
+- [x] Run full test suite and pass all 80 tests.
+
+## Implementation Details:
+- **Telemetry**: `WebhookNotificationDriver` now uses `requests` for more robust HTTP POSTs. `AlertingManager` can now handle critical notifications with context.
+- **Profiling**: `Pipeline.run` now measures the time taken for each major step and emits a `perf_metric` event.
+- **Dashboard**: The dashboard now features a "Performance (Avg)" table, providing real-time insights into step durations.
+- **Reporting**: `src/report_generator.py` provides a CLI tool for post-hoc analysis of telemetry data.
+
+## Verification:
+- All tests in `tests/test_telemetry.py` passed successfully.
+- All 80 tests in the full suite passed successfully.

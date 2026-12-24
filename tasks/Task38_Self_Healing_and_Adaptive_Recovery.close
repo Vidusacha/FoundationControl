@@ -1,0 +1,24 @@
+# Task38_Self_Healing_and_Adaptive_Recovery — Closure Report
+
+Status: closed
+Closed_at: 2026-12-23 18:00 UTC
+
+## Summary
+The `RecoveryEngine` has been successfully implemented and integrated into the core `Pipeline`. The system can now automatically respond to recoverable errors (like window loss or process unresponsiveness) using predefined recovery actions, while respecting safety locks and preventing infinite loops through error thresholding.
+
+## Verification Results
+- **Unit Tests:** All tests in `tests/test_recovery.py` passed (13/13).
+- **Integration Tests:** `Pipeline` recovery and escalation tests passed.
+- **System Test:** Full test suite execution (87 tests) passed with 0 failures.
+
+## Implementation Details
+- **Module:** `src/recovery.py` provides the engine and action containers.
+- **Integration:** `src/pipeline.py` handles the retry loop and calls the engine.
+- **Safety:** The engine respects `safety_mode.lock` and uses `max_attempts_per_error` to escalate fatal/persistent issues.
+- **Adaptive Readiness:** `analyze_telemetry` is implemented as a stub, prepared for the next phase of development.
+
+## Final Status
+All requirements for Task 38 are met. The system is now "Self-Healing" for known error patterns.
+
+## Transition to Next Task
+The "Adaptive" component (automatic pattern recognition from telemetry) is deferred to Task 39.

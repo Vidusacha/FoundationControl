@@ -1,0 +1,44 @@
+# Task21: Hardening - Notifications Integration & Data Retention Policy
+
+## Goal
+Finalize the "Hardening" phase (Step 12 of roadmap.md) by ensuring the notification system is fully integrated into the core workflow and implementing a policy for cleaning up old data (screenshots, logs, and run artifacts).
+
+## Context
+While `NotificationManager` and `RotatingFileHandler` have been implemented, they need to be robustly integrated into the main execution loop (`run_all.py`) and the scheduler. Additionally, there is currently no mechanism to prune old screenshots and data, which will lead to disk exhaustion.
+
+## Files to read
+- `roadmap.md`
+- `src/run_all.py`
+- `src/notifications.py`
+- `src/scheduler_manager.py`
+- `src/logging_setup.py`
+- `config.json`
+
+## Scope
+1.  **Notification Integration**:
+    - Ensure `src/run_all.py` and `src/scheduler_manager.py` use `NotificationManager` to log/save CRITICAL notifications upon major failures (e.g., `subprocess.TimeoutExpired`, `KeyboardInterrupt`, or unhandled exceptions).
+    - Verify that `config.json` correctly configures the notification directory.
+2.  **Data Retention Policy**:
+    - Implement a cleanup mechanism (e.g., `src/cleanup.py` or integrated into `run_all.py`) that prunes:
+        - Old screenshots (from `data/runs/` or other configured paths).
+        - Old log files (beyond the `backupCount` in `RotatingFileHandler`).
+        - Old run artifacts.
+    - Support a "retention period" or "max count" setting in `config.json`.
+3.  **Verification**:
+    - Add unit tests for the cleanup logic.
+    - Verify that notifications are actually written to disk during simulated failures.
+
+## Acceptance criteria
+- [ ] `NotificationManager` is called during critical failures in `run_all.py` and `scheduler_manager.py`.
+- [ ] A cleanup function exists and correctly deletes files older than N days or exceeding N count.
+- [ ] `config.json` has settings for `retention_days` or `max_retention_count`.
+- [ ] `pytest` passes for new cleanup/notification tests.
+
+## Verification
+- Run `pytest` on new test files.
+- Simulate a failure in a controlled environment to check for notification file creation.
+- Run the cleanup function against a dummy directory of old files to verify it works as expected.
+
+## Constraints
+- Cleanup must be safe: never delete files currently being written to or required for the current run.
+- Do not delete the current run's data.

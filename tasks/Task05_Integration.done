@@ -1,0 +1,38 @@
+# Task05_Integration — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-21 20:45 UTC
+
+## Summary
+Реализован полный конвейер «Наблюдение → Граф → Решение → Safety → Взаимодействие → Пауза» и безопасный режим взаимодействия. `Pipeline` объединяет `ScannerEngine`, `GraphManager`, `Walker` и `InteractionEngine`. `InteractionEngine` теперь проверяет `safety_mode.lock`: если файл существует, все клики запрещены. `PyAutoGuiInteractionEngine` умеет кликать только по центру rect элемента и требует валидный rect.
+
+## Changes
+- `src/pipeline.py` (новый): `Pipeline` с шагами `scan()` → `update_graph()` → `decide()` → `safety_check()` → `interact()` → `wait()`; останавливается при отсутствии цели, лимите итераций или safety lock.
+- `src/interaction.py`: добавлены `SAFETY_LOCK_PATH = Path("safety_mode.lock")`, `is_safe()`, `parse_rect()`; `NullInteractionEngine` и `PyAutoGuiInteractionEngine` проверяют safety mode.
+- `PyAutoGuiInteractionEngine.execute()` теперь принимает `element` (резолвится через `GraphManager.get_element()`), проверяет safety lock и rect, кликает по центру `left + width//2`, `top + height//2`.
+- `src/graph_manager.py`: добавлен `get_element(element_id)`.
+- `src/walker.py`: `execute_action()` резолвит элемент по `element_id` и передаёт его в `InteractionEngine`.
+- `tests/test_pipeline.py` (новый): 2 теста.
+- `design.md`: раздел 3.2.4; обновлены списки модулей.
+- `roadmap.md`: шаг 11l и строка в журнале изменений.
+- `tasks/Task05_Integration.todo` — не трогался; маркер `.doing` создан отдельным пустым файлом и после отчёта переименован в `.done`.
+
+## Verification
+- `$env:PYTHONIOENCODING='utf-8'; python -m compileall -q src` → `compile=0`.
+- `$env:PYTHONIOENCODING='utf-8'; python -m unittest discover -s tests -q` → `Ran 7 tests ... OK`.
+- Синтетический граф: экран A → элемент `Button` → переход в экран B.
+- Pipeline сделал один шаг A→B; transition и element корректно прочитаны из SQLite; execution записал `interaction disabled` (NullInteractionEngine по умолчанию).
+- Тест с `safety_mode.lock`: цикл не выполнял ни одного шага.
+
+test_results:
+- `test_pipeline_first_live_loop_step`: `len(results)=1`, `target.element_id=element_id`, `target.target_screen_id=screen2`, execution `interaction disabled`; transition A→B и element с rect `0,0,10,10` присутствуют.
+- `test_pipeline_respects_safety_lock`: `results=[]`, цикл остановлен.
+
+## Critical_Notes
+- По умолчанию используется `NullInteractionEngine`; `PyAutoGuiInteractionEngine` не вызывался в тестах.
+- Safety lock проверяется до любого взаимодействия; при наличии `safety_mode.lock` `Pipeline.run()` сразу завершается.
+- Клик `PyAutoGuiInteractionEngine` выполняется по центру rect элемента; отсутствие rect или невалидный rect даёт отказ.
+- Тест использовал синтетический граф и мок-сканер; живая игра и реальные клики не использовались.
+
+## Questions / Required input
+- Нет.

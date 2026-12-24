@@ -1,0 +1,34 @@
+# Task 13: Hardening Part 1 — Retries and Timeouts
+
+## Goal
+Implement retry logic and timeout mechanisms in the core pipeline to increase resilience against transient failures (OCR errors, window focus issues, etc.).
+
+## Context
+The core pipeline (Scan $\to$ Graph $\to$ Decision $\to$ Interaction $\to$ Wait) is functional but brittle. In a real environment, the game window might temporarily lose focus, OCR might return an error, or a capture might fail. We need to move from "fail on first error" to "retry N times with a timeout". This is the first part of Step 12 in the roadmap.
+
+## Files to read
+- `design.md` (Section 3.2.1 and any relevant reliability notes)
+- `src/pipeline.py`
+- `src/scanner.py`
+- `src/capture.py`
+- `src/config.py`
+
+## Scope
+- **Configuration**: Add `retries` and `timeout_s` parameters to the `pipeline` or `scanner` sections in `config.json` (and `config.example.json`).
+- **Pipeline**: Update `src/pipeline.py` to wrap critical steps (like `scan` and `interaction`) in a retry loop.
+- **Scanner/Capture**: Ensure that transient errors in `scan_screen` or `capture_window` can be caught and triggers a retry rather than an immediate `status=error`.
+- **Timeouts**: Implement a timeout for the overall pipeline execution or for specific long-running steps.
+
+## Acceptance criteria
+- `config.json` contains settings for `max_retries` and `retry_delay`.
+- If `scanner.scan_screen` returns a transient error (e.g., `status='error'`), the `Pipeline` attempts the scan again up to `max_retries` times.
+- If a step exceeds `timeout_s`, the pipeline aborts with a descriptive error.
+- All retry attempts and timeout events are logged in `data/logs/run_<id>.log`.
+- No regression in current successful runs.
+
+## Verification
+- **Unit/Integration Test**: Create a new test in `tests/test_pipeline.py` (or add to it) that uses a mocked `ScannerEngine` or `InteractionEngine`.
+- **Mock Scenario**: 
+    - Mock `scanner.scan_screen` to return `status='error'` for the first 2 calls and `status='ok'` on the 3rd call.
+    - Verify that the `Pipeline` completes successfully and the total number of scan attempts is 3.
+- **Timeout Test**: Mock a step that takes longer than the configured timeout and verify the pipeline raises a `TimeoutError` or equivalent.

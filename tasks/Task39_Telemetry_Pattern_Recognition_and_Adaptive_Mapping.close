@@ -1,0 +1,21 @@
+# Task Close: Task39_Telemetry_Pattern_Recognition_and_Adaptive_Mapping
+
+## Summary of Work
+Implemented pattern recognition for telemetry data to support adaptive recovery.
+- Added `TelemetryParser` for JSONL parsing.
+- Implemented `RecoveryEngine.analyze_telemetry` to correlate errors with successful actions via fingerprints.
+- Developed a suggestion mechanism that outputs to `recovery_suggestions.json`.
+- Added comprehensive unit and integration tests.
+
+## Verification Results
+- **Tests:** All 89 tests in the suite passed.
+- **Functionality:** Pattern recognition, thresholding, and suggestion generation verified via `tests/test_recovery.py`.
+
+## Artifacts Created/Modified
+- `src/telemetry.py` (Added `TelemetryParser`, `TelemetryClient`, `AlertingManager`)
+- `src/recovery.py` (Added `analyze_telemetry`, `_save_suggestions`)
+- `tests/test_recovery.py` (Added `TestRecoveryTelemetry` and integration tests)
+- `recovery_suggestions.json` (Output format)
+
+## Status
+Task completed and verified. Moving to Task 40: Automated Suggestion Deployment and Verification.

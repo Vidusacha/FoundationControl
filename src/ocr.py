@@ -15,7 +15,6 @@ import numpy as np
 import pytesseract
 from PIL import Image
 
-
 @dataclass(frozen=True)
 class Word:
     text: str
@@ -46,23 +45,21 @@ class OCRResult:
 
 
 def preprocess_image(image: Image.Image, mode: str, scale: int) -> Image.Image:
-    rgb = np.asarray(image.convert("RGB"))
-    gray = cv2.cvtColor(rgb, cv2.COLOR_RGB2GRAY)
+    # image is expected to be RGB already if called from recognize
+    gray = cv2.cvtColor(np.asarray(image), cv2.COLOR_RGB2GRAY)
     if scale > 1:
         gray = cv2.resize(gray, None, fx=scale, fy=scale, interpolation=cv2.INTER_CUBIC)
 
     if mode == "gray":
         return Image.fromarray(gray)
     if mode == "sharp":
-        enhanced = cv2.detailEnhance(
-            cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR), sigma_s=10, sigma_r=0.15
-        )
-        return Image.fromarray(cv2.cvtColor(enhanced, cv2.COLOR_BGR2GRAY))
+        enhanced = cv2.detailEnhance(gray, sigma_s=10, sigma_r=0.15)
+        return Image.fromarray(enhanced)
     if mode == "otsu":
         _, thresholded = cv2.threshold(gray, 0, 255, cv2.THRESH_BINARY + cv2.THRESH_OTSU)
         return Image.fromarray(thresholded)
     if mode == "orig":
-        return image.convert("RGB")
+        return image
     raise ValueError(f"Неизвестный режим предобработки OCR: {mode!r}")
 
 
@@ -72,34 +69,48 @@ def recognize(
     mode: str | None = None,
     scale: int | None = None,
 ) -> OCRResult:
-    ocr = config.get("ocr", {})
-    mode = mode or ocr.get("preprocess", "gray")
-    scale = int(scale if scale is not None else ocr.get("scale", 3))
-    psm = int(ocr.get("psm", 11))
-    lang = ocr.get("lang", "rus+eng")
+    from .utils import retry_call
 
-    image = Image.open(image_path).convert("RGB")
-    prepared = preprocess_image(image, mode, scale)
+    def _do_recognize(m: str, s: int, p: int, l: str) -> OCRResult:
+        ocr = config.get("ocr", {})
+        
+        image = Image.open(image_path).convert("RGB")
+        prepared = preprocess_image(image, m, s)
 
-    text = pytesseract.image_to_string(prepared, lang=lang, config=f"--psm {psm}")
-    data = pytesseract.image_to_data(
-        prepared, lang=lang, config=f"--psm {psm}", output_type=pytesseract.Output.DICT
-    )
-    words: list[Word] = []
-    for index, raw in enumerate(data["text"]):
-        label = raw.strip()
-        if not label:
-            continue
-        words.append(
-            Word(
-                text=label,
-                conf=int(data["conf"][index]),
-                left=int(data["left"][index] / scale),
-                top=int(data["top"][index] / scale),
-                width=int(data["width"][index] / scale),
-                height=int(data["height"][index] / scale),
-                block=int(data["block_num"][index]),
-                line=int(data["line_num"][index]),
-            )
+        text = pytesseract.image_to_string(prepared, lang=l, config=f"--psm {p}")
+        data = pytesseract.image_to_data(
+            prepared, lang=l, config=f"--psm {p}", output_type=pytesseract.Output.DICT
         )
-    return OCRResult(text, tuple(words), image.size, mode, scale, psm, lang)
+        words: list[Word] = []
+        for index, raw in enumerate(data["text"]):
+            label = raw.strip()
+            if not label:
+                continue
+            words.append(
+                Word(
+                    text=label,
+                    conf=int(data["conf"][index]),
+                    left=int(data["left"][index] / s),
+                    top=int(data["top"][index] / s),
+                    width=int(data["width"][index] / s),
+                    height=int(data["height"][index] / s),
+                    block=int(data["block_num"][index]),
+                    line=int(data["line_num"][index]),
+                )
+            )
+        return OCRResult(text, tuple(words), image.size, m, s, p, l)
+
+    h_cfg = config.get("hardening", {})
+    r_cfg = h_cfg.get("retries", {})
+    t_cfg = h_cfg.get("timeouts", {})
+    max_retries = int(r_cfg.get("max_retries", 3))
+    delay = float(r_cfg.get("retry_delay", 2.0))
+    timeout = float(t_cfg.get("ocr_seconds", 30.0))
+
+    ocr_cfg = config.get("ocr", {})
+    m = mode or ocr_cfg.get("preprocess", "gray")
+    s = int(scale if scale is not None else ocr_cfg.get("scale", 3))
+    p = int(ocr_cfg.get("psm", 11))
+    l = ocr_cfg.get("lang", "rus+eng")
+
+    return retry_call(lambda: _do_recognize(m, s, p, l), max_retries, delay, timeout=timeout)

@@ -1,0 +1,39 @@
+# Task 22: Hardening - Log Rotation and System Cleanup
+
+## Goal
+Complete the "Hardening" phase (Step 12 of roadmap.md) by implementing a cleanup mechanism for log files and ensuring a complete system-wide cleanup policy.
+
+## Context
+The current cleanup mechanism in `src/cleanup.py` handles runs, thumbnails, and notifications. However, the main log files (e.g., `data/logs/run_*.log` and any central system logs) are not being pruned. This will eventually consume significant disk space.
+
+## Files to read
+- `roadmap.md`
+- `src/cleanup.py`
+- `src/run_all.py`
+- `config.example.json`
+- `src/config.py`
+
+## Scope
+1.  **Log Cleanup Implementation**:
+    - Extend `src/cleanup.py` with a new function `prune_logs(directory: Path, days: int)` to remove log files older than N days.
+    - Integrate log cleanup into the main `run_cleanup(config)` function.
+2.  **Configuration Support**:
+    - Add `log_retention_days` to the `hardening.cleanup` section in `config.example.json`.
+3.  **Verification**:
+    - Add unit tests to `tests/test_cleanup.py` (or create it) to verify log pruning.
+    - Verify that `run_cleanup` correctly handles the `data/logs/` directory.
+
+## Acceptance criteria
+- [ ] `src/cleanup.py` successfully prunes files in the configured logs directory.
+- [ ] `config.json` supports setting log retention days.
+- [ ] `pytest` passes for the new log pruning logic.
+- [ ] `run_cleanup()` correctly reports the number of deleted log files.
+
+## Verification
+- Run `pytest` on the cleanup module.
+- Manually trigger `run_cleanup` in a test environment with dummy log files and verify deletion.
+
+## Constraints
+- Do not delete the currently active log file being written by `run_all.py` or `scheduler_manager.py`.
+- Ensure the log directory itself is not deleted, only its contents.
+

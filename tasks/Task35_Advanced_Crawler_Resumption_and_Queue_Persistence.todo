@@ -1,0 +1,25 @@
+# Task35_Advanced_Crawler_Resumption_and_Queue_Persistence — Todo
+
+Status: todo
+
+## Goal
+Implement persistence for the crawler's traversal queue (DFS stack) to allow exact resumption of the exploration process after a crash or interruption.
+
+## Description
+Currently, the system can resume at a known screen/element, but the crawler's internal DFS traversal stack is lost. This means the crawler restarts its exploration from the current node, which may lead to redundant work or missing certain paths that were supposed to be visited next.
+
+The task is to:
+1.  Modify `src/crawler.py` (or the appropriate component) to periodically serialize the current task queue/stack.
+2.  Update `src/pipeline.py` and `src/graph_manager.py` to handle the persistence and loading of this queue as part of the checkpointing mechanism.
+3.  Ensure the queue is correctly restored when `run_all.py --resume` is used.
+4.  Add tests in `tests/test_crawler_resumption.py` to verify that the exact sequence of navigation is maintained after a simulated crash and resumption.
+
+## Implementation Details
+- **Persistence Store**: Use the existing SQLite database via `GraphManager` or a dedicated JSON file managed by the `Pipeline`.
+- **Checkpoint Granularity**: The queue should be saved after each successful element visit or transition.
+
+## Verification
+- Run the crawler with a large enough site to trigger multiple levels of DFS.
+- Kill the process mid-way.
+- Resume.
+- Verify that the next visited URL/element matches the expected next step from the original sequence.

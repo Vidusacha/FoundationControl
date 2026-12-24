@@ -1,0 +1,32 @@
+# Task 10: Hardening Part 2 - Retries, Timeouts and Notifications
+
+## Goal
+Implement robust error handling using retries and timeouts, and establish a notification mechanism for critical failures.
+
+## Context
+Following Task 09, which addressed idempotency and basic resource management (log rotation and run cleanup), the system needs to be more resilient to transient errors and more communicative when failures occur. This is part of the "Hardening" phase (Step 12 in roadmap.md).
+
+## Files to read
+- `roadmap.md`
+- `src/run_all.py`
+- `src/sheets.py`
+- `src/capture.py`
+- `src/config.py`
+- `design.md`
+
+## Scope
+- **Retries:** Implement a retry mechanism (decorator or utility) to be used for network-bound or potentially unstable operations (e.g., Google Sheets/Drive uploads, window capture). Add configuration for `max_retries` and `retry_delay` in `config.example.json`.
+- **Timeouts:** Ensure that long-running or blocking operations (like OCR processing or network requests) have enforced timeouts to prevent the entire pipeline from hanging.
+- **Notifications:** Implement a lightweight notification system. This could start with writing to a dedicated `notifications/` directory or a simple log/file-based mechanism that the user can easily monitor. It should trigger on critical errors during `run_all.py`.
+- **Configuration:** Update `config.example.json` with the new `hardening.retries` and `hardening.timeouts` settings.
+
+## Acceptance criteria
+- A reusable retry utility is available in the project.
+- Critical functions in `src/sheets.py`, `src/capture.py`, or `src/run_all.py` utilize the retry/timeout logic.
+- The system does not hang indefinitely on a failed network request or a slow OCR process.
+- Critical errors in `src/run_all.py` trigger a notification.
+- `config.example.json` contains the necessary settings for these features.
+
+## Verification
+- Write unit tests for the retry logic.
+- Perform a manual/scripted integration test simulating a failure (e.g., by temporarily disabling the network or providing a bogus URL) to verify retries and notification triggers.

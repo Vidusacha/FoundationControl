@@ -1,0 +1,19 @@
+# Task15_Documentation_and_User_Experience_Finalization — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 04:45 UTC
+
+## Summary
+Cleaned up project documentation, translated the Google Sheets setup guide to English, and corrected inaccuracies in the usage guide.
+
+## Changes
+- `README.md` — updated to mention that paths are configurable via `config.json`.
+- `USAGE.md` — corrected the `handoff_engine.py` command to use relative paths, fixed the "Excel Master" description, and added a "Safety Rules" section.
+- `GOOGLE_SETUP.md` — translated the entire guide from Russian to English to ensure consistency across the project documentation.
+
+## Verification
+- `pytest` — all 33 tests passed.
+- `python -m src.run_all --dry-run` — command is syntactically correct; expected to fail with `FileNotFoundError` in this environment as the game executable is not present, which is the correct behavior for a missing dependency.
+
+## Critical_Notes
+- No changes were made to the source code, only to documentation files.

@@ -1,0 +1,17 @@
+# Task35_Advanced_Crawler_Resumption_and_Queue_Persistence — Close
+
+Status: closed
+
+## Summary of Work
+- Implemented DFS stack/queue persistence in `src/crawler.py` via `_save_crawler_checkpoint`.
+- Integrated checkpointing with the existing `Pipeline` and `GraphManager` mechanisms.
+- Fixed a bug in `tests/test_crawler_resumption.py` where stale `side_effect` in mocks caused `StopIteration` errors during multiple test runs.
+- Removed debugging prints from `src/crawler.py`.
+
+## Verification Results
+- Ran full test suite (74 tests) using `python -m pytest`.
+- All 74 tests passed successfully.
+- Verified that crawler state (queue, visited hashes) is correctly preserved across simulated interruptions.
+
+## Residuals / Notes
+- The checkpointing mechanism uses a JSON file; for extremely high-frequency navigation, a SQLite-based queue might be more performant, but JSON is sufficient for current requirements.

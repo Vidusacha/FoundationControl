@@ -1,0 +1,18 @@
+# Architect Review: Task 77 - Resource Efficiency and Cost Optimization
+
+**Status:** Completed
+**Reviewer:** Hermes Architect
+
+## Summary of Work
+The implementation successfully addressed the resource consumption concerns following the stability audit. Key optimizations included:
+- **Memory Management:** Implemented in-memory image handling in `src/crawler.py` and added a `return_image` option in `src/capture.py`, reducing unnecessary Disk I/O and memory overhead.
+- **Process Optimization:** Refined `src/scanner.py` and `scripts/run_task77_profiling.py` to ensure more efficient polling and resource usage during maintenance-mode operations.
+
+## Verification
+- **Test Suite:** Full `pytest` run completed successfully (214 passed, 0 failed).
+- **Stability:** No regressions in core functionality or observability reported.
+
+## Conclusion
+Acceptance criteria have been met. The system is now optimized for long-term, cost-effective operational maintenance.
+
+**Final Status:** Task 77 is considered fully complete and verified.

@@ -1,0 +1,11 @@
+# Task 13 — Architect Review
+
+Status: accepted
+
+## Summary
+The implementation of retries and timeouts in the pipeline is complete and works as expected. Configuration is properly integrated and verified via unit tests.
+
+## Verification
+- [x] Configuration in `config.json` and `config.example.json`.
+- [x] Refactored `src/pipeline.py` with `run_with_timeout` and retry logic.
+- [x] Unit tests in `tests/test_pipeline.py` passed (4 passed).

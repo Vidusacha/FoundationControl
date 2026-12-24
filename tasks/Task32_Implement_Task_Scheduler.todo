@@ -1,0 +1,24 @@
+# Task32_Implement_Task_Scheduler — TODO
+
+## Goal
+Implement a way to schedule the orchestrator (`src/run_all.py`) using Windows Task Scheduler (`schtasks`).
+
+## Context
+The user wants the system to run 1, 2, or 4 times a day, specifically "only upon system login" (при входе в систему).
+
+## Requirements
+1. **CLI Support:** The scheduler should be able to pass specific configurations or flags if needed (though `run_all.py` is already quite flexible).
+2. **Implementation:** Create a utility or script that automates the creation of these tasks via `schtasks` command.
+3. **Options:** Provide a way to choose between 1, 2, or 4 runs per day.
+4. **Login Trigger:** Ensure the task is set to run "At log on" (SCHED_LOGON_EVENT).
+5. **Logging:** Ensure the task's execution is logged correctly.
+
+## Acceptance Criteria
+- A command/script exists that can create a task with the chosen frequency.
+- The task is successfully created and visible in Task Scheduler.
+- The task triggers correctly upon a simulated/real login (or tested via manual trigger from scheduler).
+- The task uses the correct Python environment (`C:/Users/vinti/test_venv/Scripts/python.exe`).
+
+## Files
+- `src/run_all.py` (target)
+- `scripts/setup_scheduler.py` (new)

@@ -1,0 +1,47 @@
+# Worker Report: Task21_Hardening_Notifications_and_Retention
+
+## Implementation Details
+
+### 1. Notification Integration
+- **`src/run_all.py`**: Updated exception handling from `Exception` to `BaseException` to catch `KeyboardInterrupt` and other critical interruptions. Ensured `NotificationManager` is invoked during critical failures.
+- **`src/scheduler_manager.py`**: Integrated `NotificationManager` into `__init__` and updated `_run_command` to send critical notifications upon `subprocess.TimeoutExpired` or other exceptions during command execution.
+- **`config.json`**: Added `notifications` configuration section (enabled status and directory).
+
+### 2. Data Retention Policy
+- **`src/cleanup.py`**: Created a new dedicated module for data cleanup.
+    - `prune_by_age`: Deletes files/directories older than a specified number of days.
+    - `prune_by_count`: Keeps only the most recent $N$ items in a directory.
+    - `run_cleanup`: Orchestrates the cleanup of:
+        - **Runs**: Prunes old run directories (skipping active runs) by age and then by max count.
+        - **Excel Thumbs**: Prunes old thumbnail images by age.
+        - **Notifications**: Prunes old notification files by age and then by max count.
+- **`src/capture.py`**: Refactored `cleanup_old_runs` to delegate to the new `src/cleanup.py` module to maintain backward compatibility.
+- **`config.json`**: Added `hardening.cleanup` settings: `retention_days`, `max_runs_count`, and `max_notifications_count`.
+
+### 3. Verification
+- **Full Test Output**:
+```
+============================= test session starts =============================
+platform win32 -- Python 3.11.15, pytest-9.2.0, pluggy-1.7.0
+rootdir: G:\My Drive\Projects\FoundationControl
+collected 43 items
+
+tests\test_cleanup.py ...                                                [  6%]
+tests\test_core.py ..                                                    [ 11%]
+tests\test_hardening_part2.py ...                                        [ 18%]
+tests\test_idempotency.py ...                                            [ 25%]
+tests\test_interaction.py .....                                          [ 37%]
+tests\test_notifications.py ..                                           [ 41%]
+tests\test_pipeline.py ....                                              [ 51%]
+tests\test_pipeline_robustness.py ...                                    [ 58%]
+tests\test_safety_integration.py .                                       [ 60%]
+tests\test_safety_interaction.py ..                                      [ 65%]
+tests\test_scheduler.py .........                                        [ 86%]
+tests\test_walker.py ...                                                 [ 93%]
+tests\test_walker_safety.py ...                                          [100%]
+
+============================= 43 passed in 6.51s ==============================
+```
+
+## Conclusion
+The hardening phase is finalized. The system now robustly handles critical failures with notifications and implements a safe data retention policy to prevent disk exhaustion.

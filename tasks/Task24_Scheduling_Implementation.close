@@ -1,0 +1,27 @@
+# Task 24: Scheduling Implementation - Completion Report
+
+## Status: COMPLETED
+**Date:** 2026-12-23
+**Architect:** Hermes Agent
+
+## Summary
+Implemented the scheduling engine for FoundationControl using Windows Scheduled Tasks (`schtasks.exe`). The implementation allows the pipeline to be orchestrated automatically without manual intervention.
+
+## Deliverables Verified
+1. **`src/scheduler_manager.py`**: Core logic for `HOURLY`, `DAILY`, and `ONLOGON` schedules. Handles command construction for `handoff_engine.py` and `src.run_all`.
+2. **`src/foundation_ctl.py`**: CLI interface added with `schedule`, `list`, `run-now`, and `delete` commands.
+3. **`config.json`**: Scheduling defaults (frequency, start time, etc.) integrated.
+4. **`tests/test_scheduler.py`**: 11/11 unit tests passed, covering creation, deletion, listing, and command formatting.
+5. **`USAGE.md`**: Documentation updated with scheduling command examples.
+
+## Review Findings
+- **Compliance:** Matches the project's need for automated daily/hourly runs.
+- **Safety:** The scheduler runs the existing `run_all` and `handoff` scripts, which already have safety/deny-list logic in place.
+- **Robustness:** Command construction correctly handles quoting for Windows.
+
+## Final Decision
+**ACCEPTED.**
+
+## Next Step
+**Task 25: Long-term Autonomous Stability Test**
+The system is now capable of running by itself. The next phase is to verify that it can handle real-world unattended execution (errors, crashes, connectivity) over an extended period.

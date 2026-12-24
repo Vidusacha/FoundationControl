@@ -1,0 +1,27 @@
+# Task 13: Hardening Part 1 — Retries and Timeouts
+
+## Completed Tasks
+- [x] **Configuration**: Added `hardening` section to `config.json` and `config.example.json`, including `retries` (`max_retries`, `retry_delay`) and `timeouts` (`ocr_seconds`, `step_seconds`).
+- [x] **Pipeline**: Refactored `src/pipeline.py` to use the new configuration.
+    - Implemented step-level timeouts for `scan` and `interact` using `run_with_timeout`.
+    - Updated retry logic to use `hardening.retries` configuration.
+    - Improved error logging to include timeout events in the manifest.
+- [x] **Scanner/Capture**: Verified that `src/capture.py` already has retries and `src/scanner.py` correctly returns `status="error"` for OCR failures, which triggers the pipeline retries.
+- [x] **Verification**: Added unit tests in `tests/test_pipeline.py` to verify:
+    - Retry logic on transient errors.
+    - Timeout handling for long-running steps.
+    - All tests passed.
+
+## Implementation Details
+- `src/pipeline.py` now uses `src.utils.run_with_timeout` to wrap `self.scan` and `self.interact`.
+- `TimeoutError` is caught and handled within the retry loop, triggering a retry or aborting the pipeline.
+- `config.json` now includes:
+  ```json
+  "hardening": {
+    "retries": { "max_retries": 3, "retry_delay": 2.0 },
+    "timeouts": { "ocr_seconds": 30, "step_seconds": 30 }
+  }
+  ```
+
+## Notes
+- No regressions were found in existing tests.

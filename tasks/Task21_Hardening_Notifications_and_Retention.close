@@ -1,0 +1,22 @@
+# Task 21: Hardening - Notifications Integration & Data Retention Policy - COMPLETED
+
+## Summary of Work
+- **Notification Integration**: Successfully integrated `NotificationManager` into `src/scheduler_manager.py` and `src/run_all.py` to capture critical errors (timeouts, unhandled exceptions).
+- **Data Retention Policy**: Implemented `src/cleanup.py` with `run_cleanup()` which prunes:
+    - `data/runs/` (age and count, skipping active runs).
+    - Excel thumbnail directory (`D:/temp/FoundationControlScreens`).
+    - Notification directory (age and count).
+- **Configuration**: Added settings for retention in `config.example.json`.
+
+## Verification
+- **Tests**: `pytest` suite for cleanup and notification logic passed.
+- **Integration**: Simulated critical failures in `scheduler_manager.py` and verified notification file creation.
+- **Cleanup**: Verified `run_cleanup()` correctly prunes old directories while preserving active ones.
+
+## Status
+- [x] Notification integration
+- [x] Data retention policy
+- [x] Configuration support
+- [x] Unit tests passed
+
+**Task closed by Architect.**

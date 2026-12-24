@@ -1,0 +1,34 @@
+# Task 14: Hardening Part 2 — Robustness and Cleanup
+
+## Goal
+Complete the "Hardening" implementation by addressing the remaining configuration parameters in the `hardening` section.
+
+## Context
+Task 13 implemented retries and timeouts. The `config.example.json` contains additional hardening settings that are currently unused: log rotation, data cleanup, and robustness features.
+
+## Files to read
+- `roadmap.md`
+- `config.example.json`
+- `src/pipeline.py`
+- `src/capture.py`
+- `src/scanner.py`
+- `src/utils.py`
+
+## Scope
+- **Robustness**: Implement `re-focus_on_blank` logic. If a capture results in a blank screen (or detection of a blank screen), the system should attempt to refocus the window.
+- **Logging**: Implement log rotation using `log_max_bytes` and `log_backup_count` (can use `logging.handlers.RotatingFileHandler`).
+- **Cleanup**: Implement a periodic cleanup mechanism that removes old runs from `data/runs/` based on `cleanup_after_days`. This could be part of the `Pipeline.run` or a separate utility.
+
+## Acceptance criteria
+- [ ] `re-focus_on_blank` is integrated into the pipeline or scanner.
+- [ ] Logs are rotated according to config.
+- [ ] `data/runs/` is cleaned up of old directories.
+- [ ] All new features are covered by tests.
+
+## Verification
+- Run `pytest` to ensure all new logic works.
+- Manual verification of log files and `data/runs` directory after running a dummy cleanup.
+
+## Constraints
+- Do not break the existing pipeline flow.
+- Ensure cleanup doesn't delete the current active run.

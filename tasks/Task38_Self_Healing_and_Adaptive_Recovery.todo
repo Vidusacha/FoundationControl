@@ -1,0 +1,21 @@
+# Worker Todo: Task 38 - Self-Healing and Adaptive Recovery
+
+## Goal
+Implement intelligent recovery mechanisms that go beyond simple retries. The system should analyze error patterns in telemetry and attempt targeted recovery actions (e.g., restarting a specific process, clearing a cache, or switching window focus) without human intervention.
+
+## Requirements
+- [ ] **Pattern Recognition**: Analyze `telemetry.jsonl` to identify recurring error signatures (e.g., `WindowLostError` always followed by a specific `ocr_text` pattern).
+- [ ] **Action Mapping**: Create a mapping of `Error Signature` $\to$ `Recovery Action`.
+- [ ] **Safe Execution**: Implement a `RecoveryEngine` that executes actions within the `Pipeline` and monitors for success/failure.
+- [ ] **Human-in-the-loop/Thresholds**: Ensure that if recovery fails $N$ times, the system escalates to a `CRITICAL` alert and stops.
+- [ ] **Logging**: Record all automated recovery attempts and their outcomes in the run manifest and telemetry.
+
+## Constraints
+- Do not implement new "clicks" during recovery unless they are explicitly part of a defined recovery protocol.
+- Recovery actions must respect the `safety_mode.lock`.
+- Avoid infinite loops: a single error cannot trigger more than 2 recovery attempts per run.
+
+## Verification
+- [ ] Unit tests for `RecoveryEngine` and action mapping.
+- [ ] Integration test simulating a `WindowLostError` and verifying the automated focus/restart action.
+- [ ] Integration test simulating a fatal error and verifying that the system stops after max recovery attempts.

@@ -1,0 +1,25 @@
+# Task38_Self_Healing_and_Adaptive_Recovery — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 17:15 UTC
+
+## Summary
+Implemented a robust `RecoveryEngine` to handle recurring errors automatically. The engine supports mapping specific error types to recovery actions, respects the `safety_mode.lock`, and implements threshold-based escalation to prevent infinite loops.
+
+## Changes
+- `src/recovery.py` — Created new module for `RecoveryEngine` and `RecoveryAction`.
+- `src/pipeline.py` — Integrated `RecoveryEngine` into the main pipeline loop, replacing hardcoded recovery logic with a configurable engine. Added default mappings for `WindowLostError` and `ProcessUnresponsiveError`.
+- `tests/test_recovery.py` — Added comprehensive unit and integration tests for the new recovery mechanism.
+
+## Verification
+- Unit tests for `RecoveryEngine` (mapping, execution, thresholds, safety lock) passed.
+- Integration test for `WindowLostError` recovery passed.
+- Integration test for fatal error handling passed.
+- Integration test for recovery escalation passed.
+
+## Critical_Notes
+- The pattern recognition feature in `RecoveryEngine.analyze_telemetry` is currently a placeholder.
+- Recovery actions are now executed via the engine, which correctly handles `safety_mode.lock`.
+
+## Questions / Required input
+Нет.

@@ -1,0 +1,28 @@
+# Task18: Scheduling (Расписание)
+
+## Goal
+Implement OS-level scheduling for the FoundationControl automation (using Windows Task Scheduler/schtasks).
+
+## Context
+The core engine is hardened and ready. The user needs to be able to run the automation at specific intervals (1/2/4 times a day) or upon system login.
+
+## Files to read
+- `roadmap.md`
+- `design.md`
+
+## Scope
+- Implement a module/command to manage Windows Task Scheduler tasks.
+- Support configurations for:
+  - Frequency: 1, 2, or 4 times a day.
+  - Trigger: System login.
+- Ensure the task runs in the correct environment (correct Python interpreter, absolute paths).
+
+## Acceptance criteria
+- Capability to create/remove tasks via CLI or internal module.
+- Tasks correctly configured in Windows Task Scheduler.
+
+## Verification
+- Verification via `schtasks /query`.
+
+## Constraints
+- **BLOCKED**: The specific frequency (1/2/4 times a day) has not been decided by the user yet. Implementation should focus on the *mechanism* to set these up.

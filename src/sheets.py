@@ -21,6 +21,7 @@ from googleapiclient.http import MediaIoBaseUpload
 from .capture import RunContext
 from .config import resolve_path
 from .parse import FIELDS
+from .utils import retry_call
 
 SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets",
@@ -39,6 +40,15 @@ SCREEN_HEADERS = [
     "picture_url",
 ]
 
+SYSTEM_METRIC_HEADERS = [
+    "timestamp",
+    "metric_name",
+    "value",
+    "module",
+    "run_id",
+    "tags",
+]
+
 
 def _column_letter(index: int) -> str:
     letters = ""
@@ -54,6 +64,7 @@ def _escape_drive_query(value: str) -> str:
 
 class SheetsPublisher:
     def __init__(self, config: dict[str, Any]):
+        self.config = config
         sheet_cfg = config.get("sheets", {})
         self.enabled = bool(sheet_cfg.get("enabled", False))
         self.spreadsheet_id = str(sheet_cfg.get("spreadsheet_id", ""))
@@ -65,6 +76,7 @@ class SheetsPublisher:
             "runs": worksheets.get("runs", "runs"),
             "screens": worksheets.get("screens", "screens"),
             "metrics": worksheets.get("metrics", "metrics"),
+            "system_metrics": worksheets.get("system_metrics", "system_metrics"),
         }
 
         image_cfg = sheet_cfg.get("images", {})
@@ -82,6 +94,14 @@ class SheetsPublisher:
         self._drive: Any | None = None
         self._uploaded_files: dict[str, str] = {}
 
+        # Retries
+        h_cfg = config.get("hardening", {})
+        r_cfg = h_cfg.get("retries", {})
+        t_cfg = h_cfg.get("timeouts", {})
+        self.max_retries = int(r_cfg.get("max_retries", 3))
+        self.retry_delay = float(r_cfg.get("retry_delay", 2.0))
+        self.timeout = float(t_cfg.get("sheets_seconds", 60.0))
+
     def _credentials(self) -> Credentials:
         if not self.credentials_path.exists():
             raise FileNotFoundError(f"Нет service account JSON: {self.credentials_path}")
@@ -96,7 +116,11 @@ class SheetsPublisher:
             raise RuntimeError("Google Sheets отключён в конфиге (sheets.enabled=false)")
         if not self.spreadsheet_id:
             raise RuntimeError("Не задан sheets.spreadsheet_id")
-        self._service = build("sheets", "v4", credentials=self._credentials(), cache_discovery=False)
+
+        def _build_service():
+            return build("sheets", "v4", credentials=self._credentials(), cache_discovery=False)
+
+        self._service = retry_call(_build_service, self.max_retries, self.retry_delay, timeout=self.timeout)
         return self._service
 
     def drive_service(self) -> Any:
@@ -104,7 +128,11 @@ class SheetsPublisher:
             return self._drive
         if not self.image_upload:
             raise RuntimeError("Загрузка картинок отключена (sheets.images.upload=false)")
-        self._drive = build("drive", "v3", credentials=self._credentials(), cache_discovery=False)
+
+        def _build_drive():
+            return build("drive", "v3", credentials=self._credentials(), cache_discovery=False)
+
+        self._drive = retry_call(_build_drive, self.max_retries, self.retry_delay, timeout=self.timeout)
         return self._drive
 
     def _run_id_rows(self, name: str) -> list[tuple[int, str]]:
@@ -172,6 +200,28 @@ class SheetsPublisher:
                 body={"values": [headers]},
             ).execute()
 
+    def publish_system_metrics(self, metrics: list[Any], replace_run_id: str | None = None) -> dict[str, Any]:
+        """Publishes system-wide metrics to a separate sheet in Google Sheets."""
+        if not self.enabled:
+            return {"status": "disabled"}
+
+        metric_rows = [
+            [
+                m.timestamp,
+                m.metric_name,
+                m.value,
+                m.module,
+                m.run_id,
+                json.dumps(m.tags)
+            ]
+            for m in metrics
+        ]
+
+        added = self.append_rows(
+            self.names["system_metrics"], SYSTEM_METRIC_HEADERS, metric_rows, replace_run_id
+        )
+        return {"status": "ok", "added": added}
+
     def append_rows(
         self,
         name: str,
@@ -182,42 +232,49 @@ class SheetsPublisher:
     ) -> int:
         if not rows:
             return 0
-        self.ensure_sheet(name, headers)
-        pairs = self._run_id_rows(name)
-        if replace_run_id:
-            targets = [index for index, run_id in pairs if run_id == replace_run_id]
-            if targets:
-                sheet_id = self._sheet_id(name)
-                requests = [
-                    {
-                        "deleteDimension": {
-                            "range": {
-                                "sheetId": sheet_id,
-                                "dimension": "ROWS",
-                                "startIndex": index - 1,
-                                "endIndex": index,
+
+        def _do_append() -> int:
+            self.ensure_sheet(name, headers)
+            pairs = self._run_id_rows(name)
+            if replace_run_id:
+                targets = [index for index, run_id in pairs if run_id == replace_run_id]
+                if targets:
+                    sheet_id = self._sheet_id(name)
+                    requests = [
+                        {
+                            "deleteDimension": {
+                                "range": {
+                                    "sheetId": sheet_id,
+                                    "dimension": "ROWS",
+                                    "startIndex": index - 1,
+                                    "endIndex": index,
+                                }
                             }
                         }
-                    }
-                    for index in sorted(targets, reverse=True)
-                ]
-                self.service().spreadsheets().batchUpdate(
-                    spreadsheetId=self.spreadsheet_id, body={"requests": requests}
-                ).execute()
-            fresh = rows
-        else:
-            existing = {run_id for _, run_id in pairs}
-            fresh = [row for row in rows if not row or str(row[0]) not in existing]
-        if not fresh:
-            return 0
-        self.service().spreadsheets().values().append(
-            spreadsheetId=self.spreadsheet_id,
-            range=f"{name}!A1",
-            valueInputOption=value_input_option,
-            insertDataOption="INSERT_ROWS",
-            body={"values": fresh},
-        ).execute()
-        return len(fresh)
+                        for index in sorted(targets, reverse=True)
+                    ]
+                    self.service().spreadsheets().batchUpdate(
+                        spreadsheetId=self.spreadsheet_id, body={"requests": requests}
+                    ).execute()
+                fresh = rows
+            else:
+                existing = {run_id for _, run_id in pairs}
+                fresh = [row for row in rows if not row or str(row[0]) not in existing]
+
+            if not fresh:
+                return 0
+
+            self.service().spreadsheets().values().append(
+                spreadsheetId=self.spreadsheet_id,
+                range=f"{name}!A1",
+                valueInputOption=value_input_option,
+                insertDataOption="INSERT_ROWS",
+                body={"values": fresh},
+            ).execute()
+            return len(fresh)
+
+        return retry_call(_do_append, self.max_retries, self.retry_delay, timeout=self.timeout)
+
 
     def _ensure_image_folder(self, drive: Any) -> str:
         if self.image_folder_id:

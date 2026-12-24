@@ -1,0 +1,15 @@
+# Task 36 Close Report: Realtime Telemetry Dashboard and Alerting
+
+## Summary
+Implemented a lightweight telemetry system and a real-time console dashboard.
+
+## Accomplishments
+- Developed `src/telemetry.py` with `TelemetryClient` and `AlertingManager` (threshold-based alerting).
+- Developed `src/dashboard.py` using `rich.live` for real-time monitoring of telemetry events.
+- Added `rich` to `requirements.txt`.
+- Added unit tests in `tests/test_telemetry.py`.
+- Verified all 77 existing tests pass.
+
+## Verification
+- Ran `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest`. Result: 77 passed.
+- Code reviewed for correctness and adherence to the "Maintenance" phase requirements.

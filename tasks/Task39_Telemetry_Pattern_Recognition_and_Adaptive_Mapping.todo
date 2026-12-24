@@ -1,0 +1,39 @@
+# Task39_Telemetry_Pattern_Recognition_and_Adaptive_Mapping — Todo
+
+**Goal:** Implement the "Adaptive" part of the recovery system by enabling the `RecoveryEngine` to learn from telemetry data.
+
+**Context:**
+Task 38 implemented the mechanism to *execute* recovery actions. Task 39 implements the mechanism to *discover* them. Currently, `src/recovery.py:analyze_telemetry` is a placeholder.
+
+**Objectives:**
+1.  **Implement Telemetry Parsing:** Create a robust parser for `telemetry.jsonl` that aggregates error types, frequencies, and associated context (e.g., window state, last successful action).
+2.  **Pattern Recognition Logic:**
+    - Identify recurring error signatures (e.g., `WindowLostError` always occurs after `step_duration > 10s` on a specific screen).
+    - Correlate errors with potential successful actions (e.g., if `WindowLostError` occurs, and `focus_window` is a known safe operation, suggest it).
+3.  **Automated Mapping Suggestion:**
+    - Implement a mechanism to suggest new `RecoveryAction` mappings based on identified patterns.
+    - *Option A (Fully Autonomous):* Automatically call `engine.add_mapping` for high-confidence patterns.
+    - *Option B (Human-in-the-loop):* Write suggested mappings to a `recovery_suggestions.json` for Architect/User review.
+    - *Decision:* Start with Option B to ensure safety, then allow a "confidence threshold" for Option A.
+4.  **Integration & Validation:**
+    - Update `RecoveryEngine.analyze_telemetry` to use the new logic.
+    - Add unit tests for the pattern recognition engine using synthetic telemetry data.
+    - Add integration tests to ensure new mappings are applied correctly in the `Pipeline`.
+
+**Acceptance Criteria:**
+- [ ] `analyze_telemetry` correctly parses and aggregates errors from a `.jsonl` file.
+- [ ] The engine can identify at least one recurring error pattern from synthetic data.
+- [ ] The system generates a suggestion or automatically applies a mapping (as per chosen option).
+- [ ] No regressions in existing manual recovery functionality.
+- [ ] All tests pass.
+
+**Files involved:**
+- `src/recovery.py`
+- `src/telemetry.py` (if needed for parsing)
+- `tests/test_recovery.py` (new tests)
+- `data/telemetry.jsonl` (for testing)
+
+**Constraints:**
+- Do not introduce unsafe recovery actions (e.g., actions that involve clicking or writing without sufficient confidence).
+- Maintain compliance with `safety_mode.lock`.
+- Ensure pattern recognition is efficient and doesn't block the main pipeline.

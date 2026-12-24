@@ -1,0 +1,364 @@
+<mxfile host="app.diagrams.net" agent="OpenCode" version="24.0.0" type="device">
+  <diagram id="fc-dataflow" name="FoundationControl — поток данных">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <mxCell id="title" value="&lt;b&gt;FoundationControl — поток данных&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="16" width="600" height="30" as="geometry" />
+        </mxCell>
+        <mxCell id="subtitle" value="основной поток — сверху вниз · слева источники и защита · справа хранилища данных" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#777777;" vertex="1" parent="1">
+          <mxGeometry x="40" y="46" width="700" height="20" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ОСНОВНОЙ ПОТОК (центр) ==================== -->
+
+        <mxCell id="s1" value="Старт: python -m src.run_all [--resume]" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="84" width="300" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s2" value="&lt;b&gt;config.py&lt;/b&gt; — загрузка конфига&lt;br&gt;config.json + .env, секреты" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="180" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s3" value="&lt;b&gt;window.py&lt;/b&gt; — ensure_game()&lt;br&gt;найти / запустить / фокус окна" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="280" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s4" value="&lt;b&gt;capture.py&lt;/b&gt; — create_run()&lt;br&gt;снимок окна (PNG) · retry_call&lt;br&gt;re-focus при пустом кадре · cleanup_old_runs()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="520" y="380" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s5" value="&lt;b&gt;crawler.py&lt;/b&gt; — обход экранов&lt;br&gt;click_plan + OCR-кандидаты + шаблоны&lt;br&gt;повтор до max_steps / max_depth" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="480" width="300" height="80" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s6" value="&lt;b&gt;ocr.py&lt;/b&gt; — Tesseract&lt;br&gt;текст, слова, боксы, confidence&lt;br&gt;retry_call: max_retries, retry_delay, ocr_seconds" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="520" y="620" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s7" value="&lt;b&gt;parse.py&lt;/b&gt; — long-format&lt;br&gt;run_id · row_id · screen · key · value" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="720" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s8" value="&lt;b&gt;labels.py&lt;/b&gt; — фильтр строк&lt;br&gt;по отметкам needed" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="820" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s9" value="&lt;b&gt;excel.py&lt;/b&gt; — ExcelPublisher&lt;br&gt;листы runs / screens / metrics" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="920" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s10" value="&lt;b&gt;sheets.py&lt;/b&gt; — SheetsPublisher&lt;br&gt;append, идемпотентность по run_id&lt;br&gt;retry_call + sheets_seconds: service, append" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="520" y="1020" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s11" value="&lt;b&gt;window.py&lt;/b&gt; — close_game()&lt;br&gt;WM_CLOSE → terminate дерева" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="1120" width="300" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="s12" value="Конец: отчёт в data/logs, exit-code (0/1/2)&lt;br&gt;RecoverableError → exit 2 · ошибка → CRITICAL в notifications" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="520" y="1220" width="300" height="56" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== СЛЕВА: КОНФИГ, ЗАЩИТА, ОТМЕТКИ ==================== -->
+
+        <mxCell id="l1" value="&lt;b&gt;config.json · .env&lt;/b&gt;&lt;br&gt;deny_labels, click_plan,&lt;br&gt;GSheet_ID, secrets/" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="180" width="340" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l2" value="&lt;b&gt;deny-проверка&lt;/b&gt; перед кликом&lt;br&gt;exit · purchase · battle · chat" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="496" width="340" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l3" value="&lt;b&gt;manifest.blocked_targets&lt;/b&gt;&lt;br&gt;цель + причина блокировки" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="588" width="340" height="56" as="geometry" />
+        </mxCell>
+
+        <mxCell id="l4" value="&lt;b&gt;labels.json&lt;/b&gt;&lt;br&gt;правит пользователь" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="40" y="820" width="340" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== СПРАВА: ХРАНИЛИЩА ==================== -->
+
+        <mxCell id="r1" value="&lt;b&gt;data/runs/&amp;lt;run_id&amp;gt;/&lt;/b&gt;&lt;br&gt;shots/*.png · manifest.json" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="960" y="380" width="340" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r2" value="&lt;b&gt;ocr_raw.json&lt;/b&gt;&lt;br&gt;полный OCR по каждому снимку" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="960" y="620" width="340" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r3" value="&lt;b&gt;parsed.csv&lt;/b&gt;&lt;br&gt;все строки экранов (long-format)" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="960" y="720" width="340" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r4" value="&lt;b&gt;data/progress.xlsx&lt;/b&gt;&lt;br&gt;D:\temp\..._images.xlsx — превью" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="960" y="920" width="340" height="64" as="geometry" />
+        </mxCell>
+
+        <mxCell id="r5" value="&lt;b&gt;Google Sheets: FoundationStats&lt;/b&gt;&lt;br&gt;runs / screens / metrics" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1020" width="340" height="64" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ЛЕГЕНДА, ПЛАН, ОЧЕРЕДЬ ЗАДАЧ, ФОРМАТЫ ==================== -->
+
+        <mxCell id="legend" value="&lt;b&gt;Легенда&lt;/b&gt;&lt;br&gt;прямоугольник — процесс&lt;br&gt;овал — начало / конец&lt;br&gt;документ — хранилище данных&lt;br&gt;красный — защита (deny)&lt;br&gt;цифры на стрелках — порядок шагов" style="rounded=0;whiteSpace=wrap;html=1;fillColor=none;strokeColor=none;align=left;verticalAlign=top;fontSize=10;fontColor=#555555;spacingLeft=4;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1096" width="340" height="120" as="geometry" />
+        </mxCell>
+
+        <mxCell id="qtitle" value="&lt;b&gt;tasks/&lt;/b&gt; — очередь задач (AUTONOMOUS_WORKER_PROTOCOL.md)" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1228" width="340" height="20" as="geometry" />
+        </mxCell>
+        <mxCell id="q1" value=".todo" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1258" width="68" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="q2" value=".doing" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="130" y="1258" width="68" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="q3" value=".done" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="220" y="1258" width="68" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="q4" value=".close" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=10;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="310" y="1258" width="68" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="qroles" value="Архитектор: .todo → Worker: пустой .doing → отчёт → .done → Архитектор: .close&lt;br&gt;.todo не удаляется и не переименовывается" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1296" width="340" height="28" as="geometry" />
+        </mxCell>
+        <mxCell id="qcap" value="сейчас: .close — Task01–04, 06, 09–33&lt;br&gt;.done — Task05, 07, 08, 34 (ждут .close)&lt;br&gt;.doing — нет · .todo — Task06 followup" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#777777;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1326" width="340" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="qwatch" value="наблюдают: watcher.py (5 с) · task_queue_watch.ps1 (120 с) → watcher_log.txt" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1370" width="340" height="16" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== НАДЁЖНОСТЬ И АВТОМАТИЗАЦИЯ (Task07–10) ==================== -->
+
+        <mxCell id="rel_title" value="&lt;b&gt;Надёжность и автоматизация (Task07–27)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1398" width="340" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="rb1" value="&lt;b&gt;utils/__init__.py&lt;/b&gt; — retry_call() / @retry / run_with_timeout()&lt;br&gt;retry/timeout → capture · ocr · sheets · interaction · pipeline" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1420" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rb2" value="&lt;b&gt;logging_setup.py&lt;/b&gt; — get_logger() · setup_run_logger()&lt;br&gt;RotatingFileHandler: log_max_bytes · log_backup_count → run_all" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1464" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rb3" value="&lt;b&gt;notifications.py&lt;/b&gt; — NotificationManager&lt;br&gt;notify_critical: run_all · scheduler_manager → data/notifications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1508" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rb4" value="&lt;b&gt;foundation_ctl.py&lt;/b&gt; — CLI: schedule · delete · list · run-now · health&lt;br&gt;--type handoff|pipeline · --freq-per-day 1|2|4 · --on-login" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1552" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rb5" value="&lt;b&gt;scheduler_manager.py&lt;/b&gt; — schtasks + timeout · ensure_health_check_task()&lt;br&gt;/sc DAILY | HOURLY | ONLOGON → handoff_engine.py | src.run_all | health" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1594" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rb6" value="&lt;b&gt;cleanup.py&lt;/b&gt; — run_cleanup(): prune_by_age / prune_by_count / prune_logs&lt;br&gt;data/runs · logs (retention_days) · thumbs · notifications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1636" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rel_note" value="run_cleanup() вызывается из run_all при старте · активные (status=running) прогоны не трогает" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1678" width="340" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="rb7" value="&lt;b&gt;setup.bat&lt;/b&gt; — .venv (uv/pip) · requirements · config.json · Tesseract&lt;br&gt;&lt;b&gt;utils/environment.py&lt;/b&gt; — validate_environment() из run_all · foundation_ctl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1700" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rb8" value="&lt;b&gt;scripts/setup_scheduler.py&lt;/b&gt; — CLI: --mode login|frequency · --delete&lt;br&gt;--frequency 1|2|4 · --python .venv · create_pipeline_task(python_executable)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1744" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="rb_note" value="setup_scheduler.py → SchedulerManager → schtasks → Windows Task Scheduler" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1784" width="340" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="rb9" value="&lt;b&gt;exceptions.py&lt;/b&gt; — FoundationError → RecoverableError | FatalError&lt;br&gt;WindowLost · TransientOCR · ProcessUnresponsive · PopUp&lt;br&gt;Configuration · InvalidCredentials · PermanentProcessCrash" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1802" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="eq1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="q1" target="q2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eq2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="q2" target="q3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eq3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="q3" target="q4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="plan" value="&lt;b&gt;Вне потока данных&lt;/b&gt;&lt;br&gt;• handoff_engine.py — лаунчер сессий OpenCode&lt;br&gt;(--model, --agent, --prompt, --title, --dry-run)&lt;br&gt;• контекст handoff: --task-desc, --constraints, --findings&lt;br&gt;• .session.lock — защита от параллельного запуска&lt;br&gt;• .env · приоритет: CLI &amp;gt; env &amp;gt; .env &amp;gt; config.json &amp;gt; fallback&lt;br&gt;• architect_role.md · ARCHITECT_REVIEW_PROTOCOL.md · ARCHITECT_AGENT_REVIEW.md&lt;br&gt;&lt;br&gt;&lt;b&gt;Статус / не подключено&lt;/b&gt;&lt;br&gt;• Task10–13 — .close (retry, notifications, timeouts, handoff)&lt;br&gt;• Task14–15 — .close (robustness/cleanup, документация)&lt;br&gt;• Task16–33 — .close (handoff, hardening, scheduling, deploy, monitoring)&lt;br&gt;• Task34 — .done (checkpoint/resume: graph_manager, pipeline, --resume)&lt;br&gt;• scheduler_manager.py создаёт задачи в Task Scheduler" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;align=left;verticalAlign=top;fontSize=9;fontColor=#555555;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1110" width="340" height="170" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ПАССИВНЫЙ СКАНЕР (вне run_all) ==================== -->
+
+        <mxCell id="scan_title" value="&lt;b&gt;Пассивный сканер (Task03)&lt;/b&gt; — отдельный контур, не вызывается из run_all" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1282" width="340" height="16" as="geometry" />
+        </mxCell>
+
+        <mxCell id="sc1" value="&lt;b&gt;capture.py&lt;/b&gt; — снимок окна (focus=False)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1304" width="340" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="sc2" value="&lt;b&gt;ocr.py&lt;/b&gt; — Tesseract: текст + слова" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1344" width="340" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="sc3" value="&lt;b&gt;fingerprint.py&lt;/b&gt; — отпечаток экрана (hash)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1384" width="340" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="sc4" value="&lt;b&gt;graph_manager.py&lt;/b&gt; — apply_scan(), 1 транзакция&lt;br&gt;save_checkpoint() / load_checkpoint()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1424" width="340" height="34" as="geometry" />
+        </mxCell>
+        <mxCell id="sc5" value="&lt;b&gt;data/game_graph.sqlite&lt;/b&gt;&lt;br&gt;screens · elements · transitions" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1464" width="340" height="36" as="geometry" />
+        </mxCell>
+        <mxCell id="scan_note" value="без кликов · dry_run не создаёт БД · дедуп по fingerprint" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1508" width="340" height="16" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== АВТОНОМНЫЙ ЦИКЛ (вне run_all) ==================== -->
+
+        <mxCell id="loop_title" value="&lt;b&gt;Автономный цикл (Task04–06): src/pipeline.py&lt;/b&gt; — вне run_all" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1534" width="340" height="16" as="geometry" />
+        </mxCell>
+
+        <mxCell id="lp1" value="&lt;b&gt;walker.py&lt;/b&gt; — get_next_action(policy)&lt;br&gt;random · shortest_path · explore_new&lt;br&gt;manifest/config → safety check" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1556" width="340" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lp2" value="&lt;b&gt;interaction.py&lt;/b&gt; — safety_mode.lock · deny-list&lt;br&gt;Null по умолчанию · PyAutoGUI: retry_call + timeout&lt;br&gt;interaction_seconds · OCR 80×40 → blocked_targets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1608" width="340" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="lp3" value="пауза wait_seconds → повтор (retry max_retries в pipeline)" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1660" width="340" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="loop_note" value="RecoverableError → retry: focus_window · max_retries_per_error&lt;br&gt;checkpoint: save/load (graph_manager) · manifest.resumed · --resume&lt;br&gt;FatalError → status=error · manifest.log · SafetyStop .walker_stop" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1692" width="340" height="36" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== HEALTH-МОНИТОРИНГ (вне run_all) ==================== -->
+
+        <mxCell id="monitor_title" value="&lt;b&gt;Health-мониторинг (Task29): src/monitor.py&lt;/b&gt; — отдельный контур" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1736" width="340" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="mon1" value="&lt;b&gt;Monitor&lt;/b&gt; — analyze_run() · generate_report() · run_health_check()&lt;br&gt;data/runs/*/manifest.json + data/logs/run_*.log&lt;br&gt;RunStatus: Success · Game not found · OCR failed · Sheets failed · Other error&lt;br&gt;health_status.txt (stdout) · foundation_ctl health" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1756" width="340" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="mon_note" value="независимый наблюдатель · CLI health · задача Health_Check 1/день" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="960" y="1814" width="340" height="16" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fmt1" value="&lt;b&gt;manifest.json&lt;/b&gt;&lt;br&gt;run_id · started_at / finished_at · status · steps[]&lt;br&gt;game{pid, hwnd, title, rect}&lt;br&gt;filters (чат) · blocked_targets · parsed_rows&lt;br&gt;labels · excel · sheets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#cccccc;align=left;verticalAlign=top;fontSize=9;fontColor=#444444;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1840" width="400" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fmt2" value="&lt;b&gt;parsed.csv / лист metrics&lt;/b&gt;&lt;br&gt;run_id · timestamp · screen · source (line|kv|number)&lt;br&gt;key · value · raw_line · confidence · row_id · needed&lt;br&gt;row_id = &amp;lt;run_id&amp;gt;:&amp;lt;screen&amp;gt;:&amp;lt;NNNN&amp;gt;" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#cccccc;align=left;verticalAlign=top;fontSize=9;fontColor=#444444;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="460" y="1840" width="400" height="100" as="geometry" />
+        </mxCell>
+
+        <mxCell id="fmt3" value="&lt;b&gt;Листы runs / screens (Excel и Google Sheets)&lt;/b&gt;&lt;br&gt;runs: run_id · started_at · finished_at · status · steps · dry_run · title&lt;br&gt;screens: run_id · seq · screen_id · image · image_hash · ocr_preview · picture · picture_url&lt;br&gt;metrics: строки parsed.csv" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#cccccc;align=left;verticalAlign=top;fontSize=9;fontColor=#444444;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="880" y="1840" width="420" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== СВЯЗИ ==================== -->
+
+        <mxCell id="e1" value="1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s1" target="s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" value="2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s2" target="s3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" value="3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s3" target="s4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" value="4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s4" target="s5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" value="5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s5" target="s6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" value="6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s6" target="s7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" value="7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s7" target="s8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" value="8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s8" target="s9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" value="9" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s9" target="s10">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" value="10" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s10" target="s11">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" value="11" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="s11" target="s12">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e12" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s4" target="r1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s6" target="r2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s7" target="r3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e15" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s9" target="r4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="s10" target="r5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e17" value="перед кликом" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#b85450;fontSize=9;fontColor=#b85450;labelBackgroundColor=#ffffff;exitX=0;exitY=0.6;entryX=1;entryY=0.5;" edge="1" parent="1" source="s5" target="l2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e18" value="если запрещено" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#b85450;fontSize=9;fontColor=#b85450;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="l2" target="l3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="l1" target="s2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e20" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="l4" target="s8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e21" value="повтор" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=1;exitY=0.2;entryX=1;entryY=0.8;" edge="1" parent="1" source="s5" target="s5">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="860" y="496" />
+              <mxPoint x="860" y="544" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e22" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sc1" target="sc2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sc2" target="sc3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e24" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sc3" target="sc4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e25" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="sc4" target="sc5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="e26" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="lp1" target="lp2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e27" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#b85450;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="lp2" target="lp3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e28" value="повтор" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#333333;fontSize=9;fontColor=#666666;labelBackgroundColor=#ffffff;exitX=1;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="lp3" target="lp1">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1330" y="1673" />
+              <mxPoint x="1330" y="1576" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="e29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="rb4" target="rb5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

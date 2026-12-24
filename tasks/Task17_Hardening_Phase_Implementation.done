@@ -1,0 +1,24 @@
+# Task17_Hardening_Phase_Implementation — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 05:35 UTC
+
+## Summary
+Implemented the first part of the hardening phase. Improved system stability by ensuring all key modules (Capture, OCR, Sheets) use the correct configuration for retries and timeouts, and by enforcing timeouts on capture operations.
+
+## Changes
+- `config.json` — added `capture_seconds` and `sheets_seconds` to `hardening.timeouts`.
+- `src/ocr.py` — updated to use `config.hardening.timeouts.ocr_seconds` instead of a non-existent `retries.timeout`.
+- `src/sheets.py` — updated to use `config.hardening.timeouts.sheets_seconds` instead of a non-existent `retries.timeout`.
+- `src/capture.py` — updated `capture_window` to use `config.hardening.timeouts.capture_seconds` and added timeout enforcement in `retry_call`.
+
+## Verification
+- Ran `pytest`, all 33 tests passed.
+- Verified `config.json` structure and usage in `src/`.
+
+## Critical_Notes
+- No changes were made to the core game interaction logic, only to the stability/robustness wrappers.
+- Idempotency for Sheets and Excel was already present and verified by existing tests.
+
+## Questions / Required input
+Нет

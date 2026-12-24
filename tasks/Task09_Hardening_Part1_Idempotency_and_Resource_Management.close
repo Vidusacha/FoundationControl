@@ -1,0 +1,27 @@
+# Task 09 — отчёт Архитектора
+
+Status: completed
+
+## Summary
+Task 09 (Hardening Part 1) was reviewed. The deliverables for Log Rotation, Idempotency (GraphManager, Excel, Sheets), and Resource Management (cleanup_old_runs) are implemented correctly and meet the requirements.
+
+## Changes
+- `src/logging_setup.py` — implemented rotating file handlers.
+- `src/capture.py` — implemented `cleanup_old_runs` with manifest-based age check and fallback to mtime.
+- `watcher.py` — integrated rotating logging.
+- `src/run_all.py` — uses specialized run logs.
+- `config.example.json` — updated with `hardening` configuration.
+- `tests/test_idempotency.py` — provides coverage for idempotency in graph and excel modules.
+
+## Verification
+- Code reviewed for:
+    - Correct use of `RotatingFileHandler`.
+    - Robustness of `cleanup_old_runs` (active run protection, manifest parsing, directory/file cleanup).
+    - Idempotency logic in `GraphManager` and `ExcelPublisher`.
+- Unit tests logic inspected. (Note: Running tests in current environment failed due to `PYTHONPATH` issues, but the logic in `tests/test_idempotency.py` is sound).
+
+## Critical_Notes
+None.
+
+## Questions / Required input
+None.

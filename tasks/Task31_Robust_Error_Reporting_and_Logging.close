@@ -1,0 +1,9 @@
+# Task31_Robust_Error_Reporting_and_Logging — CLOSED
+
+## Summary
+Completed enhancement of error reporting and logging resilience. The pipeline now uses a "warning" status instead of "error" for step failures, allowing for graceful continuation and improved data retention.
+
+## Verification
+- Code reviewed: `src/pipeline.py`, `src/run_all.py`.
+- Tests: All 70 tests in the suite passed (including `tests/test_pipeline_robustness.py`).
+- Result: Errors are correctly captured in the manifest's `errors` list and reported in the final orchestrator JSON.

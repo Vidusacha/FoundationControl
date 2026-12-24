@@ -1,0 +1,31 @@
+# Task01_Refactor_Handoff — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-21 13:15 UTC
+
+## Summary
+`handoff_engine.py` переписан в универсальный параметрический лаунчер сессий OpenCode. Убраны захардкоженные модель/агент/title как session-specific данные: значения по умолчанию читаются из env (`OPENCODE_LAUNCHER_MODEL`, `OPENCODE_LAUNCHER_AGENT`, `OPENCODE_LAUNCHER_TITLE`, `OPENCODE_LAUNCHER_PROMPT`, `OPENCODE_CLI`), а CLI всегда резолвится в абсолютный путь. Сессия создаётся через `opencode api post /api/session` с моделью (`provider/model[#variant]`), агентом, заголовком и абсолютным `location.directory`. При наличии `--prompt` текст отправляется через `POST /api/session/{id}/prompt`; `--queue-only` ставит `resume=false` (сообщение в inbox без запуска агента), `--dry-run` печатает команды без выполнения. Поведение bootloader сохранено: без аргументов используется конфиг по умолчанию; прежний позиционный аргумент модели принимается как информационный.
+
+## Changes
+- `handoff_engine.py` — полностью переписан: `argparse` (`--model`, `--agent`, `--prompt`, `--title`, плюс `--cli`, `--location`, `--session-id`, `--queue-only`, `--dry-run`), `parse_model`, `resolve_cli`, `cli_api`, `main`; использован только stdin/stdout/stderr и стандартная библиотека; `subprocess.run(..., capture_output=True)` без TUI и без `CREATE_NEW_CONSOLE`.
+
+## Verification
+- `python -m py_compile handoff_engine.py` → `compile: ok`.
+- `python handoff_engine.py --help` → все требуемые флаги присутствуют, exit 0.
+- `python handoff_engine.py --model ollama/qwen3.8:27b --agent build --prompt 'System: Task01 verification' --title 'Task01 verify' --dry-run` → exit 0; напечатаны две команды (`POST /api/session`, затем `POST /api/session/<id>/prompt`) с абсолютным путём CLI и `location=G:\My Drive\Projects\FoundationControl`; `"status": "ok"`, `"dry_run": true`.
+
+test_results (реальные вызовы CLI, без запуска агента):
+- `python handoff_engine.py --model ollama/qwen3.8:27b --agent build --prompt 'System: Task01 verification' --title 'Task01 verify' --session-id ses_task01_worker_verify --queue-only` → exit 0, `{"status":"ok","session_id":"ses_task01_worker_verify","model":{"id":"qwen3.8:27b","providerID":"ollama"},"agent":"build","title":"Task01 verify","location":"G:\\My Drive\\Projects\\FoundationControl","prompt_sent":true,"queue_only":true,"dry_run":false}`.
+- `opencode api get /api/session/ses_task01_worker_verify` → сессия существует, title/agent/model/location совпадают.
+- Повтор с `--session-id ses_task01_worker_verify2` → `GET /api/session/.../inbox` вернул сообщение `type=user`, `payload.text="System: Task01 verification"` (prompt доставлен в inbox, агент не запущен).
+- Bootloader без аргументов с `OPENCODE_LAUNCHER_TITLE=Task01 boot verify` → exit 0, создана сессия с этим title, `prompt_sent:false`; `GET /api/session/<id>` подтвердил title.
+- Все три тестовые сессии удалены через `opencode api delete /api/session/<id>`, exit 0.
+- Негатив: `--model not-a-model` → exit 1, `{"status":"error","error":"--model must have the form provider/model, got: 'not-a-model'"}`; `--cli relative\\opencode-cli.exe` → exit 1, `{"status":"error","error":"OpenCode CLI not found: ..."}`.
+
+## Critical_Notes
+- Реальный запуск агента намеренно не производился: тесты использовали `--queue-only` и `--dry-run`; таким образом проверены создание сессии и доставка prompt, но не генерация ответа моделью.
+- Запрос к `/api/session` и `/prompt` использует auth текущего OpenCode CLI; `--server`/`--standalone` не передаются (при необходимости их можно добавить отдельной задачей).
+- `--session-id` принимается как есть; неверный ID (не начинается с `ses`) отклоняется до вызова API.
+
+## Questions / Required input
+- Нет.

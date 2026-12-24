@@ -1,0 +1,17 @@
+# Task30_Refine_Monitor_Integration — отчёт Architect
+
+Status: closed
+Closed_at: 2026-12-23 14:00 UTC
+
+## Review Summary
+The task was reviewed following `ARCHITECT_REVIEW_PROTOCOL.md`. The changes to `config.example.json` and `src/foundation_ctl.py` were verified to correctly implement the requested optimizations for the Monitor integration.
+
+## Verification Details
+- **Static Analysis**: Configuration schema matches requirements; CLI command logic correctly separates scheduling/health commands from read-only commands.
+- **Dynamic Verification**:
+    - A clean virtual environment was established to bypass a corrupted project `.venv` and contaminated `PYTHONPATH`.
+    - The full test suite (70 tests) was executed using the clean environment.
+    - Result: **70 passed, 0 failed**.
+
+## Final Verdict
+The task is successfully completed and verified.

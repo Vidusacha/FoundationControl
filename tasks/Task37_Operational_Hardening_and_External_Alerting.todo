@@ -1,0 +1,23 @@
+# Task 37: Operational Hardening and External Alerting
+
+## Goal
+Enhance the reliability and observability of the system by extending the telemetry system to support external notifications and implementing performance profiling.
+
+## Description
+Currently, alerting is internal (logger). The system needs to be able to notify the user via external channels (e.g., Discord/Telegram) when critical errors or high error rates are detected. Additionally, we need to understand the resource usage and performance of the OCR and capture processes to ensure scalability.
+
+## Requirements
+- [ ] Implement `WebhookNotificationDriver` in `src/telemetry.py` to support Discord/Telegram webhooks.
+- [ ] Update `AlertingManager` to allow configuring multiple drivers.
+- [ ] Add performance profiling to `src/pipeline.py` or `src/run_all.py` (tracking time per step: capture, ocr, decision, interaction).
+- [ ] Create a new telemetry event type `perf_metric` to log processing times.
+- [ ] Implement a simple report generator that summarizes the average time per step from a `telemetry.jsonl` file.
+
+## Constraints
+- Do not add heavy external dependencies (use `requests` or similar if already present).
+- Maintain the "maintenance" mode: ensure all new features are configurable via `config.json`.
+
+## Acceptance Criteria
+- Alerts are successfully sent to a test webhook.
+- Performance metrics are visible in the `telemetry.jsonl` and can be read by the dashboard or a new reporting tool.
+- No regressions in existing tests.

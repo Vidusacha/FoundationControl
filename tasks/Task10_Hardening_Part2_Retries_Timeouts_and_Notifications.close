@@ -1,0 +1,24 @@
+# Task 10: Hardening Part 2 - Close Report
+
+## Status: ACCEPTED
+
+## Summary of Work
+Implemented retries using `retry_call` and `retry` decorator in `src/utils.py`.
+Applied retries to `src/sheets.py`, `src/ocr.py`, and `src/capture.py`.
+Implemented `NotificationManager` in `src/notifications.py` and integrated it into `src/run_all.py`.
+Added hardening configuration in `config.example.json`.
+Implemented timeout logic in `src/window.py` for window management.
+Verified implementation via `tests/test_hardening_part2.py`.
+
+## Architectural Review Findings
+### [High] Incomplete Timeout coverage in core blocking modules
+- **Observation:** `src/ocr.py` and `src/sheets.py` lack explicit timeouts for blocking calls (Tesseract/Google API).
+- **Consequence:** Potential for the entire pipeline to hang if an external process or network call stalls.
+- **Mitigation Plan:** This will be addressed in Task 11 as part of the broader robustness improvements.
+
+### [Low] Notification mechanism integration
+- **Observation:** `retry_call` does not automatically trigger notifications on failure.
+- **Mitigation Plan:** This will be considered during the next optimization cycle.
+
+## Conclusion
+The implementation meets the primary requirements of Task 10. The identified findings are noted for future hardening and do not block the transition to the next phase of the project.

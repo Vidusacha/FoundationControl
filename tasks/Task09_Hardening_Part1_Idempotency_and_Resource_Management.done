@@ -1,0 +1,20 @@
+# Task 09: Hardening Part 1 - Idempotency and Resource Management
+
+## Completed Items
+
+### 1. Log Rotation
+- Implemented `src/logging_setup.py` providing `get_logger` and `add_rotating_file_handler`.
+- Updated `src/scheduler_manager.py` to use rotating file handlers for `logs/scheduler.log`.
+- Updated `watcher.py` to use rotating file handlers for `tasks/watcher_log.txt`.
+- Configured rotation via `hardening.log_max_bytes` and `hardening.log_backup_count`.
+
+### 2. Idempotency
+- Verified `src/graph_manager.py` (GraphManager) idempotency: multiple scans with same fingerprint don't duplicate elements.
+- Verified `src/excel.py` (ExcelPublisher) idempotency: multiple publications with same run_id don't duplicate rows.
+- Verified `src/sheets.py` (SheetsPublisher) idempotency: multiple publications with same run_id don't duplicate rows.
+
+### 3. Resource Management
+- Implemented `cleanup_old_runs` in `src/capture.py` to delete old `data/runs` directories and Excel image cache based on `hardening.cleanup_after_days`.
+
+## Verification Results
+- All tests in `tests/test_idempotency.py` passed.

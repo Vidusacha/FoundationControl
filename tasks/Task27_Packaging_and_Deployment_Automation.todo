@@ -1,0 +1,24 @@
+# Task 27: Packaging and Deployment Automation
+
+## Goal
+Prepare the project for stable and easy deployment on target systems by creating a packaging mechanism and automating the setup process.
+
+## Context
+The development phase is complete (all implementation tasks 0-12 finished). The project is transitioning to "Maintenance/Deployment". The goal is to move from a "source-run" model to a "package-run" model.
+
+## Requirements/Acceptance Criteria
+- [ ] **Create a packaging script/tool:** Use `uv` or `PyInstaller` to create a distributable package (e.g., a standalone executable or a properly configured virtual environment).
+- [ ] **Dependency Management:** Ensure all dependencies (including Tesseract, OpenCV requirements, etc.) are clearly documented or bundled.
+- [ ] **Setup Automation:** Create a `setup.py` or `install.bat/sh` that automates environment creation, dependency installation, and configuration (copying `config.example.json` to `config.json`).
+- [ ] **Config Validation:** Add a check during startup/setup to verify that essential config files and directories (`data/logs`, `data/runs`, `data/shots`, `secrets/`) exist.
+- [ ] **Documentation Update:** Update `README.md` with "Installation" and "Deployment" sections.
+
+## Implementation Notes
+- Consider the user's preference for stability and "not running too fast".
+- The packaging should not break the existing `src.run_all` or `src.foundation_ctl` functionality.
+- Deployment should be target-agnostic where possible (Windows focus).
+
+## Handoff
+- **Target Workspace:** Current workspace.
+- **Required Tools:** `uv`, `PyInstaller` (if needed), `pip`.
+- **Dependencies:** Check `requirements.txt`.

@@ -1,0 +1,10 @@
+# Task19_Hardening — close
+
+## Architect Review
+The audit report for Task 19 is accepted. The implementation of retries/timeouts in `src/capture.py`, `src/ocr.py`, and `src/sheets.py` is verified by the successful test run (36 passed).
+
+The identified gaps are valid and represent significant risks for long-running autonomous operations:
+- Lack of timeout/retry in the interaction engine (`src/interaction.py`) can cause the agent to hang on a failed GUI interaction.
+- Lack of timeout in the scheduler manager (`src/scheduler_manager.py`) can lead to zombie processes if a `schtasks` command hangs.
+
+Task 19 is now closed. The next task will address these specific hardening gaps.

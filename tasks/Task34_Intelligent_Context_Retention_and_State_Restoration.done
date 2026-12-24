@@ -1,0 +1,22 @@
+# Task34_Intelligent_Context_Retention_and_State_Restoration — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 12:00 UTC
+
+## Summary
+Реализована интеллектуальная система сохранения состояния (checkpointing) и возобновления работы (resumption).
+
+## Changes
+- `src/graph_manager.py` — расширена функция `save_checkpoint` для сохранения текущего `manifest` вместе с `screen_id` и `element_id`. Обновлена `load_checkpoint`.
+- `src/pipeline.py` — реализована загрузка чекпоинта при старте `run()`, что позволяет установить флаг `resumed` в манифесте. Добавлен автоматический вызов `save_checkpoint` после каждого успешного взаимодействия.
+- `src/run_all.py` — добавлен флаг `--resume`. Если он указан, система ищет последний прерванный запуск (со статусом `running` или `error`) и восстанавливает `RunContext` и `manifest`.
+- `tests/test_recovery.py` — добавлен новый тестовый файл с тестами на целостность чекпоинтов, возобновление после сбоя и проверку флага `resumed`.
+
+## Verification
+- Запущен полный тестовый набор: `python -m pytest`.
+- Результат: 73 теста пройдено успешно.
+- Проверены специфичные тесты в `tests/test_recovery.py` (checkpoint integrity, resumption after crash).
+
+## Critical_Notes
+- Система возобновления в `run_all.py` опирается на поиск последнего существующего манифеста в `data/runs/`.
+- Для полноценного возобновления DFS-обхода в `crawler.py` может потребоваться дополнительная доработка очереди, однако текущие изменения обеспечивают базовую сохранность состояния графа и манифеста.

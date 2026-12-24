@@ -1,0 +1,22 @@
+# Task30_Refine_Monitor_Integration — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 12:00 UTC
+
+## Summary
+Refined the Monitor integration by synchronizing configuration and optimizing CLI execution.
+
+## Changes
+- `config.example.json` — added `scheduling.enable_health_checks` key.
+- `src/foundation_ctl.py` — refactored `main()` to call `manager.ensure_health_check_task()` only for `schedule`, `health`, and `run-now` commands, avoiding unnecessary calls on read-only commands like `list`.
+
+## Verification
+- Command: `python src/foundation_ctl.py list` (observed no health check task creation/interference).
+- Command: `.venv/Scripts/python -m pytest`
+- Result: 70 passed.
+
+## Critical_Notes
+None.
+
+## Questions / Required input
+None.

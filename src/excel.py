@@ -18,7 +18,7 @@ from PIL import Image as PILImage
 from .capture import RunContext
 from .config import PROJECT_ROOT, resolve_path
 from .parse import FIELDS
-from .sheets import RUN_HEADERS, SCREEN_HEADERS
+from .sheets import RUN_HEADERS, SCREEN_HEADERS, SYSTEM_METRIC_HEADERS
 
 def _column_letter(index: int) -> str:
     letters = ""
@@ -152,8 +152,35 @@ class ExcelPublisher:
                     print(f"Ошибка встраивания {run_id}/{step.get('seq')}: {exc}")
 
         self.images_path.parent.mkdir(parents=True, exist_ok=True)
-        workbook.save(self.images_path)
-        return {"status": "ok", "path": str(self.images_path), "added": added_count}
+        try:
+            workbook.save(self.images_path)
+            return {"status": "ok", "path": str(self.images_path), "added": added_count}
+        except (PermissionError, OSError) as exc:
+            # Файл может быть открыт в Excel. Данные уже сохранены в self.path,
+            # поэтому картинки не должны ронять весь прогон.
+            fallback = self.images_path.with_name(
+                f"{self.images_path.stem}_{ctx.run_id}{self.images_path.suffix}"
+            )
+            try:
+                workbook.save(fallback)
+                return {
+                    "status": "partial",
+                    "path": str(fallback),
+                    "added": added_count,
+                    "warning": (
+                        f"основной файл занят ({type(exc).__name__}); "
+                        f"записано в {fallback.name}"
+                    ),
+                }
+            except Exception as fallback_exc:  # noqa: BLE001
+                return {
+                    "status": "error",
+                    "added": 0,
+                    "error": (
+                        f"{type(exc).__name__}: {exc} | fallback "
+                        f"{type(fallback_exc).__name__}: {fallback_exc}"
+                    ),
+                }
 
     def publish(
         self,
@@ -229,7 +256,13 @@ class ExcelPublisher:
         
         img_status = {"status": "disabled"}
         if self.images_enabled:
-            img_status = self._embed_images(ctx, manifest, replace_run_id)
+            try:
+                img_status = self._embed_images(ctx, manifest, replace_run_id)
+            except Exception as exc:  # noqa: BLE001 — картинки не роняют публикацию
+                img_status = {
+                    "status": "error",
+                    "error": f"{type(exc).__name__}: {str(exc)[:200]}",
+                }
 
         return {
             "status": "ok", 
@@ -237,4 +270,36 @@ class ExcelPublisher:
             "added": added,
             "images": img_status
         }
+
+    def publish_system_metrics(self, metrics: list[MetricEntry], replace_run_id: str | None = None) -> dict[str, Any]:
+        """Publishes system-wide metrics to a separate sheet in Excel."""
+        if not self.enabled:
+            return {"status": "disabled"}
+
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        if not self.path.exists():
+            workbook = Workbook()
+        else:
+            workbook = load_workbook(self.path)
+
+        metric_rows = [
+            [
+                m.timestamp,
+                m.metric_name,
+                m.value,
+                m.module,
+                m.run_id,
+                json.dumps(m.tags)
+            ]
+            for m in metrics
+        ]
+
+        added = self._append_fresh(
+            self._ensure_sheet(workbook, "system_metrics", SYSTEM_METRIC_HEADERS),
+            SYSTEM_METRIC_HEADERS,
+            metric_rows,
+            replace_run_id,
+        )
+        workbook.save(self.path)
+        return {"status": "ok", "added": added}
 

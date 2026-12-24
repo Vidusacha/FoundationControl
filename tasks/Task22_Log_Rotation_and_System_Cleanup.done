@@ -1,0 +1,14 @@
+# Worker Report: Task 22 - Log Rotation and System Cleanup
+
+## Changes Implemented
+- **`src/cleanup.py`**: 
+    - Added `prune_logs(directory: Path, days: int)` function to target `.log` files for deletion based on age.
+    - Updated `run_cleanup(config)` to call `prune_logs` using the `logging.dir` from the configuration.
+- **`config.example.json`**:
+    - Added `hardening.cleanup.retention_days` to allow configuring log retention.
+- **`tests/test_cleanup.py`**:
+    - Added comprehensive unit tests for `prune_by_age`, `prune_by_count`, `prune_logs`, and the integrated `run_cleanup`.
+
+## Verification
+- Ran `pytest tests/test_cleanup.py`.
+- All 4 tests passed successfully.

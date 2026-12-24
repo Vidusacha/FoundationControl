@@ -1,0 +1,19 @@
+# Task 30b: Refine Monitor Integration and Configuration
+
+**Status:** [~] In Progress
+**Type:** Refinement / Cleanup
+**Parent Task:** Task 30 (Integrate Monitor into CLI and Scheduler)
+
+**Goal:**
+Clean up the integration of the Monitor component to resolve configuration omissions and side effects.
+
+**Requirements:**
+1. **Sync Configuration:** Update `config.example.json` to include the `scheduling.enable_health_checks` key, ensuring parity with `config.json`.
+2. **Optimize CLI Execution:** Refactor `src/foundation_ctl.py` so that `manager.ensure_health_check_task()` is not called on every command execution. It should only be called for commands that affect or rely on the scheduler (e.g., `schedule`, `health`, or `run-now`).
+3. **Verification:**
+   - Verify `config.example.json` contains the new key.
+   - Run `foundation_ctl.py list` and confirm no extra subprocess calls (`schtasks /query`) are observed (optional/observational).
+   - Run existing tests in `tests/test_monitor_cli.py` to ensure no regressions.
+
+**Notes:**
+- This task is triggered by the Architect's review of Task 30, which identified a missing config entry and a side effect on read-only commands.

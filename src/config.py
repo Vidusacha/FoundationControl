@@ -82,15 +82,61 @@ def _apply_env(config: dict[str, Any]) -> None:
         config["sheets"]["spreadsheet_id"] = str(sheet_id)
 
     credentials = env.get("GAcc_json")
-    if isinstance(credentials, dict):
-        relative = "secrets/service_account.json"
-        target = resolve_path(relative)
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(
-            json.dumps(credentials, ensure_ascii=False, indent=2), encoding="utf-8"
-        )
-        config["sheets"]["credentials_path"] = relative
-        config["sheets"]["enabled"] = True
+    if credentials:
+        if isinstance(credentials, dict):
+            creds_dict = credentials
+            relative = "secrets/service_account.json"
+            target = resolve_path(relative)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                json.dumps(creds_dict, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            config["sheets"]["credentials_path"] = relative
+            config["sheets"]["enabled"] = True
+        elif isinstance(credentials, str):
+            path_to_json = resolve_path(credentials)
+            if path_to_json.exists() and path_to_json.suffix == ".json":
+                config["sheets"]["credentials_path"] = str(path_to_json)
+                config["sheets"]["enabled"] = True
+            else:
+                try:
+                    creds_dict = json.loads(credentials)
+                    relative = "secrets/service_account.json"
+                    target = resolve_path(relative)
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_text(
+                        json.dumps(creds_dict, ensure_ascii=False, indent=2), encoding="utf-8"
+                    )
+                    config["sheets"]["credentials_path"] = relative
+                    config["sheets"]["enabled"] = True
+                except json.JSONDecodeError:
+                    pass
+
+    if not config["sheets"].get("enabled"):
+        field_mapping = {
+            "G_CLIENT_EMAIL": "client_email",
+            "G_PRIVATE_KEY": "private_key",
+            "G_PROJECT_ID": "project_id",
+            "G_AUTH_URI": "auth_uri",
+            "G_TOKEN_URI": "token_uri",
+            "G_AUTH_PROVIDER_X509_CERT_URL": "auth_provider_x509_cert_url",
+            "G_CLIENT_X509_CERT_URL": "client_x509_cert_url",
+            "G_UNIVERSE_DOMAIN": "universe_domain",
+        }
+        creds_dict = {}
+        for env_key, json_key in field_mapping.items():
+            val = env.get(env_key)
+            if val:
+                creds_dict[json_key] = str(val)
+        if creds_dict:
+            relative = "secrets/service_account.json"
+            target = resolve_path(relative)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                json.dumps(creds_dict, ensure_ascii=False, indent=2), encoding="utf-8"
+            )
+            config["sheets"]["credentials_path"] = relative
+            config["sheets"]["enabled"] = True
 
 
 def load_config(path: str | Path | None = None) -> dict[str, Any]:

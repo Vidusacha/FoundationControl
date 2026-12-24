@@ -1,0 +1,18 @@
+# Task31_Robust_Error_Reporting_and_Logging — TODO
+
+Status: todo
+Created_at: 2026-12-23
+
+## Goal
+Enhance error reporting and logging resilience to ensure that any failure during the Scan-Decision-Action pipeline is fully captured with high-fidelity context (OCR, current window state, and exact exception) without crashing the main orchestration loop.
+
+## Tasks
+- [ ] Implement a structured error logging mechanism in `src/pipeline.py` to capture the state of `ctx` (context) upon exception.
+- [ ] Ensure `manifest.json` contains a dedicated `errors` section for recording failures in individual steps.
+- [ ] Implement automated error reporting in `src/run_all.py` to include a summary of failures in the final `status=error` report.
+- [ ] Verify that a failure in one step (e.g., a bad OCR result) is handled gracefully by the pipeline, triggering a `status=warning` instead of a complete crash.
+
+## Constraints
+- Do not change the core scanning/walking logic.
+- Error logging must be non-intrusive and not affect performance significantly.
+- All error logs must be recoverable from the `data/logs/` or `data/runs/<id>/` directories.

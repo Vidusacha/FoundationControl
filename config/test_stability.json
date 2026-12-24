@@ -1,0 +1,67 @@
+{
+  "game": {
+    "title_contains": "Test Game",
+    "exe_glob": "*.exe",
+    "exe_path": "",
+    "wait_ready_seconds": 1,
+    "settle_seconds": 0.1,
+    "close_after_capture": false
+  },
+  "capture": {
+    "out_dir": "data/runs",
+    "max_steps": 5,
+    "max_depth": 2,
+    "back_key": "",
+    "click_delay_seconds": 0.1,
+    "screen_similarity_threshold": 0.97,
+    "dry_run": true
+  },
+  "scanner": {
+    "db_path": "data/test_game_graph.sqlite",
+    "shots_dir": "data/scanner/shots",
+    "dry_run": true,
+    "mode": "full",
+    "min_confidence": 0,
+    "description": ""
+  },
+  "crawler": {
+    "use_ocr_targets": true,
+    "max_label_length": 20,
+    "title_bar_height": 45,
+    "deny_labels": [],
+    "action_labels": [],
+    "context_radius_x": 80,
+    "context_radius_y": 40,
+    "deny_templates": [],
+    "deny_rects": [],
+    "click_plan": []
+  },
+  "logging": {
+    "dir": "data/logs",
+    "level": "DEBUG"
+  },
+  "hardening": {
+    "retries": {
+      "max_retries": 2,
+      "retry_delay": 0.1
+    },
+    "timeouts": {
+      "ocr_seconds": 1,
+      "network_seconds": 1,
+      "step_seconds": 1
+    },
+    "log_max_bytes": 1024,
+    "log_backup_count": 1,
+    "cleanup": {
+      "retention_days": 1
+    },
+    "robustness": {
+      "re-focus_on_blank": true
+    }
+  },
+  "scheduling": {
+    "enabled": true,
+    "frequency_hours": 6,
+    "start_time": "00:00"
+  }
+}

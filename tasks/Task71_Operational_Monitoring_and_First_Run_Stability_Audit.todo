@@ -1,0 +1,19 @@
+# Task 71 — Operational Monitoring and First-Run Stability Audit
+
+Status: todo
+Goal: Observe the system in a real production/user environment for the first time.
+
+## Objectives
+- [ ] Monitor log files for unexpected errors during automated runs.
+- [ ] Verify that Google Sheets/Excel reporting is working as expected with real data.
+- [ ] Ensure the `OSError: screen grab failed` does not block the core crawler logic.
+- [ ] Validate that the handover documentation is sufficient for a new user.
+
+## Constraints
+- Do not modify any code during this monitoring phase unless a critical blocker is found.
+- Observe all deny-logic rules.
+
+## Acceptance Criteria
+- 3 successful automated runs (dry-run and real) without unhandled exceptions.
+- Data correctly appearing in Google Sheets/Excel.
+- Handoff report verified by user.

@@ -1,0 +1,19 @@
+# Task 16: Architect Role Implementation and Handoff Refactor - CLOSED
+
+## Summary
+Implemented the Architect/Executor role distinction and the formal handoff mechanism using `handoff_engine.py` and `opencode-cli`. 
+
+### Deliverables
+- [x] `handoff_engine.py`: Robust CLI-based session launcher with lock mechanism and context injection.
+- [x] `config.json`: Updated with orchestration settings.
+- [x] `architect_role.md`: Defined Architect's responsibilities and output format.
+- [x] `design.md`: Updated to reflect new architectural roles.
+- [x] `pytest`: 33/33 tests passed.
+
+## Verification
+- Handoff engine tested with `--dry-run`.
+- Lock mechanism prevents concurrent runs in the same directory.
+- Context (constraints, findings) is correctly injected into the new session's prompt.
+
+## Next Step
+Begin the Hardening phase (Step 12 in roadmap.md).

@@ -1,0 +1,23 @@
+# Task14_Hardening_Part2_Robustness_and_Cleanup — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 10:00 UTC
+
+## Summary
+Реализованы механизмы обеспечения отказоустойчивости и очистки.
+
+## Changes
+- `src/logging_setup.py` — исправлено использование `FileHandler` на `RotatingFileHandler` через `add_rotating_file_handler`.
+- `src/capture.py` — исправлен путь к конфигу `re-focus_on_blank` (добавлен ключ `hardening`).
+- `src/run_all.py` — добавлен вызов `cleanup_old_runs` для периодической очистки данных.
+- `tests/test_pipeline_robustness.py` — исправлен тест (неверная структура конфига).
+
+## Verification
+- Команда: `.venv/Scripts/python -m pytest`
+- Результат: 33 теста успешно пройдены.
+
+## Critical_Notes
+Нет.
+
+## Questions / Required input
+Нет.

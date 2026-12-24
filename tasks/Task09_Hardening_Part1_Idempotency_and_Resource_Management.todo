@@ -1,0 +1,51 @@
+# Task 09: Hardening Part 1 - Idempotency & Resource Management
+
+## Goal
+Implement mechanisms to ensure system robustness against data duplication (idempotency) and prevent resource exhaustion (log/screenshot rotation).
+
+## Context
+As the system runs more frequently via the new scheduler, we risk:
+1.  **Data Duplication:** Duplicate nodes in the SQLite graph or duplicate rows in Excel/Sheets if a run is interrupted and restarted.
+2.  **Disk Exhaustion:** The `logs/` folder and the local Excel screenshot directory (`D:\temp\FoundationControl_images.xlsx` or `data/runs/`) will grow indefinitely.
+
+## Technical Requirements
+
+### 1. Idempotency (Data Integrity)
+- **`src/graph_manager.py`**: Verify that `apply_scan` uses unique fingerprints/hashes to prevent creating duplicate nodes for the same state.
+- **`src/excel.py` / `src/sheets.py`**: Ensure that when a run is re-published or updated, it doesn't append duplicate entries for the same `run_id` or `timestamp`.
+
+### 2. Resource Management (Cleanup)
+- **Log Rotation:** Implement `RotatingFileHandler` for `logs/scheduler.log` and `logs/watcher_log.txt` to keep log files at a manageable size (e.g., max 5MB, keeping 3 backups).
+- **Screenshot/Run Cleanup:** 
+    - Implement a cleanup utility (e.g., in `src/capture.py` or a new `src/utils/cleanup.py`).
+    - The utility should delete files in `data/runs/` and the temporary Excel image cache that are older than 7 days.
+    - This should be a configurable setting in `config.json` (`cleanup_after_days`).
+
+### 3. Configuration Updates
+- Update `config.example.json` to include:
+  ```json
+  "hardening": {
+    "log_max_bytes": 5242880,
+    "log_backup_count": 3,
+    "cleanup_after_days": 7
+  }
+  ```
+
+## Deliverables
+- `src/graph_manager.py` (if changes needed for idempotency).
+- `src/excel.py` / `src/sheets.py` (if changes needed for idempotency).
+- `src/capture.py` or `src/utils/cleanup.py` (for cleanup logic).
+- `src/logging_setup.py` (new or updated to handle rotation).
+- `config.example.json` (updated).
+- `tests/test_idempotency.py` (new test suite).
+
+## Verification (Success Criteria)
+- [ ] Running `apply_scan` twice with identical data results in only one node in SQLite.
+- [ ] Re-running a report update does not duplicate rows in the Excel file.
+- [ ] Logs do not exceed the specified `log_max_bytes` after multiple simulated runs.
+- [ ] Old files in `data/runs/` are successfully removed by the cleanup utility.
+- [ ] All new features are controlled via `config.json`.
+
+## Constraints
+- **Safety:** Cleanup must not delete the *current* active run's data.
+- **Reliability:** Log rotation must not crash the running process.

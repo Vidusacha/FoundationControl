@@ -1,0 +1,29 @@
+# Task 17: Hardening Phase (Step 12)
+
+## Goal
+Implement the first part of the "Hardening" phase to ensure system stability, reliability, and observability.
+
+## Context
+The system is now structurally sound with the new Architect/Executor handoff, but it lacks robustness against transient errors, timeouts, and resource management issues.
+
+## Requirements (from roadmap.md)
+- **Retries:** Implement retry logic for transient failures in `src/capture.py`, `src/ocr.py`, and `src/sheets.py`.
+- **Timeouts:** Ensure all long-running operations (OCR, network requests, interaction steps) have strictly enforced timeouts.
+- **Idempotency:** Verify that running the pipeline or publisher multiple times (e.g., `republish.py`) doesn't create duplicate or corrupt data.
+- **Observability:** Implement basic log rotation and retention policy for `data/logs/`.
+
+## Implementation Plan
+1.  **[src/capture.py & src/ocr.py]** Add retry decorators or loops for Tesseract and image capture operations.
+2.  **[src/interaction.py & src/pipeline.py]** Integrate timeout handling into the main loop and interaction primitives.
+3.  **[src/sheets.py & src/excel.py]** Ensure idempotency of `append` and `republish` operations (already partially done, but needs hardening).
+4.  **[src/run_all.py]** Implement log rotation: keep last N runs or rotate by size.
+
+## Constraints
+- Do NOT change the functional logic of the game interaction; only wrap it in stability layers.
+- Use the existing `config.json` to define retry counts and timeout values.
+- Ensure `safety_mode.lock` and `session.lock` are always released even on timeout/error.
+
+## Deliverables
+- Updated `src/` modules with hardening features.
+- Updated `config.json` with hardening parameters.
+- `tasks/Task17_Hardening_Phase_Implementation.done` after completion.

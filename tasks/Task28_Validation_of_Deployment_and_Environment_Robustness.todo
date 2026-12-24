@@ -1,0 +1,27 @@
+# Task 28: Validation of Deployment and Environment Robustness
+
+## Goal
+Ensure the newly implemented deployment and environment automation is robust, handles edge cases correctly, and prevents common misconfigurations.
+
+## Context
+Task 27 automated the setup process and environment validation. To prevent regressions and ensure high reliability in "Maintenance/Deployment" mode, we need explicit tests for these "infrastructure" components.
+
+## Requirements & Acceptance Criteria
+- [ ] **Unit Tests for `environment.py`**:
+    - Test successful directory creation for all `required_dirs`.
+    - Test error handling when a path exists but is a file instead of a directory.
+    - Test behavior when directories already exist (idempotency).
+    - Test behavior with restricted permissions (if possible via mock/tempdir).
+- [ ] **CLI/Setup Validation**:
+    - Verify `src.foundation_ctl` correctly triggers environment validation and fails predictably if `secrets/` or other dirs are problematic.
+    - Add a verification script or test that checks if `setup.bat` (or a python equivalent) correctly populates the project structure.
+- [ ] **Dependency & Config Audit**:
+    - Create a check to ensure all keys in `config.example.json` are present in `config.json` (or at least that the code handles missing keys gracefully).
+    - Verify that `requirements.txt` contains all imports used in `src/`.
+- [ ] **Security Check**:
+    - Confirm that `secrets/` directory is correctly handled (created by setup, but not tracked by git, and checked by `validate_environment`).
+
+## Deliverables
+- New test files in `tests/test_environment.py` and potentially `tests/test_deployment.py`.
+- Updated documentation if any new deployment precautions are discovered.
+- A `.done` file summarizing the verification results.

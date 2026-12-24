@@ -1,0 +1,38 @@
+# Task 05: Full Pipeline Integration & Interaction Testing
+
+## Goal
+Integrate the `ScannerEngine` and `Walker` into a complete "Observation-Action" loop with real (but controlled) interaction.
+
+## Context
+We have:
+1. `ScannerEngine` (Observation)
+2. `GraphManager` (Memory/Graph)
+3. `Walker` (Decision Making)
+4. `NullInteractionEngine` (Safe, but does nothing)
+
+Now we need to bridge the gap to real-world interaction and verify the full cycle.
+
+## Technical Requirements
+1. **Interaction Engine Activation**:
+   - Implement/Enable `PyAutoGuiInteractionEngine` (or similar) in `src/interaction.py`.
+   - **Safety First**: Implement a "Safe Mode" where interaction is only allowed if a specific `safety_mode.lock` file is *absent*. If the file exists, the engine must refuse all clicks.
+2. **The "Live Loop" (Integrator)**:
+   - Create `src/pipeline.py` which manages the full lifecycle:
+     - `Capture` $\to$ `Scan` $\to$ `Update Graph` $\to$ `Walker Decision` $\to$ `Safety Check` $\to$ `Interaction` $\to$ `Wait` $\to$ `Repeat`.
+3. **Verification (Integration Test)**:
+   - Run a test loop on a static image or a controlled window (e.g., a simple web-based game or a dummy application) to ensure:
+     - The scanner detects the new state after the interaction.
+     - The graph correctly creates a transition (edge) between the two screens.
+     - The loop doesn't crash or get stuck in an infinite cycle of the same screen.
+
+## Deliverables
+- `src/pipeline.py`.
+- `src/interaction.py` (updated with functional interaction).
+- `Task05_Integration.done` containing:
+    - Log of the first successful "Live Loop" (Capture $\to$ Action $\to$ Capture).
+    - Proof of a created `transition` in the SQLite DB.
+
+## Constraints
+- **HARD CONSTRAINT**: The `SafetyStop` mechanism must be bulletproof.
+- **NO UNCONTROLLED CLICKS**: Interaction must be strictly within the bounds of the detected element's rectangle.
+- **Audit/Trace**: Every loop iteration must be loggable.

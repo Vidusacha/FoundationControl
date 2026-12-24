@@ -15,3 +15,6 @@ openpyxl>=3.1.5
 google-auth>=2.53.0
 google-api-python-client>=2.197.0
 python-dotenv>=1.2.2
+rich>=13.0.0
+requests>=2.32.0
+

@@ -1,0 +1,31 @@
+# Task16_Architect_Role_Implementation_and_Handoff_Refactor — Исходная задача
+
+## Goal
+Formalize the Architect role and upgrade the `handoff_engine.py` to support context-aware orchestration and flexible configuration.
+
+## Context & Motivation
+Current observations from `ARCHITECT_AGENT_REVIEW.md` show:
+1. **Role Ambiguity**: The Architect currently behaves like an Executor. It needs to propose designs and review work before implementation.
+2. **Context Loss**: `handoff_engine.py` creates a new session but fails to pass the original task description, constraints, and findings, forcing the next agent to guess or ask.
+3. **Hardcoded Fragility**: `handoff_engine.py` has hardcoded paths and model identifiers, making it difficult to use with different models or environments.
+
+## Requirements & Tasks
+
+### 1. Refactor `handoff_engine.py`
+- [ ] **Context Preservation**: Update the handoff mechanism to include `--task-desc`, `--constraints`, and `--findings` in the prompt sent to the target agent.
+- [ ] **Config-driven Orchestration**: Move hardcoded settings (model name, provider, CLI paths) from `handoff_engine.py` into `config.json`.
+- [ ] **Error Handling**: Improve handling of invalid model identifiers to prevent unintentional handoffs.
+
+### 2. Implement the Architect Role
+- [ ] **Define Architect Instructions**: Create a formal prompt/set of instructions for the Architect agent that emphasizes design, analysis, and proposal (as outlined in `ARCHITECT_AGENT_REVIEW.md`).
+- [ ] **Update `design.md`**: Align the project documentation with the new Architect/Executor roles.
+
+### 3. Verification
+- [ ] **E2E Dry Run**: Run `python -m src.run_all --dry-run` to ensure orchestration logic is sound.
+- [ ] **Handoff Test**: Perform a manual handoff and verify that the second agent receives the full context in its system prompt.
+
+## Acceptance Criteria
+- `handoff_engine.py` successfully transfers context (task/constraints/findings) to the next model.
+- All orchestration parameters are loaded from `config.json`.
+- The Architect agent can be invoked (either via prompt or config) and follows the "Proposal-first" protocol.
+- No regressions in existing `pytest` suites.

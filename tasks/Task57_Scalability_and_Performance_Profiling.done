@@ -1,0 +1,26 @@
+# Task57_Scalability_and_Performance_Profiling — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-24 12:00 UTC
+
+## Summary
+Evaluated system performance under load by profiling `GraphManager`, `Pipeline`, `OCR` preprocessing, and `SheetsPublisher`. Identified SQLite insertion and network I/O as potential bottlenecks.
+
+## Changes
+- Added `tests/test_performance_profiling.py` to automate performance measurement and profiling.
+
+## Verification
+- Команда: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest tests/test_performance_profiling.py`
+- Результат: 5 passed in 18.86s.
+  - Baseline single scan pipeline loop: < 0.001s (mocked)
+  - GraphManager (5000 elements): ~17.7s (~3.5ms/element)
+  - Pipeline (100 iterations): < 0.01s
+  - OCR Preprocessing (10x 1080p): ~0.08s (~8ms/image)
+  - SheetsPublisher (50 mocked): ~0.002s
+
+## Critical_Notes
+- `GraphManager` performance degrades significantly with large numbers of elements due to unbatched SQLite inserts.
+- `SheetsPublisher` will be heavily limited by network latency in real-world usage.
+
+## Questions / Required input
+- Нет

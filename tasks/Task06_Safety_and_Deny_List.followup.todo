@@ -1,0 +1,26 @@
+# Task 06 Follow-up: Fix Safety Bypass in Walker
+
+## Goal
+Fix the critical security vulnerability where `Walker.run_exploration_loop` bypasses the `InteractionEngine` safety checks.
+
+## Problem
+In `src/walker.py`, the method `run_exploration_loop` calls `self.execute_action(target.element_id, window_info)`, but it does **NOT** pass the `manifest` and `config` objects. 
+
+Because `PyAutoGuiInteractionEngine.execute` (in `src/interaction.py`) relies on `manifest` and `config` to perform the OCR-based safety check, this omission causes the engine to skip the check entirely when the loop is run via the `Walker` class directly.
+
+## Technical Requirements
+1.  **Update `Walker.__init__`**: Allow `Walker` to accept and store `manifest` and `config` (optional, defaults to `None`).
+2.  **Update `Walker.run_exploration_loop`**:
+    - Accept `manifest: Optional[dict] = None` and `config: Optional[dict] = None` as arguments.
+    - Pass these to `self.execute_action(...)` inside the loop.
+3.  **Verification**:
+    - Ensure `Pipeline.run` (which calls `Walker.execute_action` via `Pipeline.interact`) still works correctly.
+    - The primary fix must ensure that `Walker.run_exploration_loop` is now as safe as `Pipeline.run`.
+
+## Deliverables
+- `src/walker.py` (updated).
+- `tasks/Task06_Safety_and_Deny_List.done` (re-created once the fix is verified).
+
+## Constraints
+- **Safety First:** Do not compromise the `Safety Lock` logic.
+- **Consistency:** Ensure `manifest` is correctly updated with `blocked_targets` even when running via `Walker`.

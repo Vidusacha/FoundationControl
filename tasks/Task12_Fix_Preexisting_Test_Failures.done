@@ -1,0 +1,17 @@
+# Task 12: Fix Pre-existing Test Failures
+
+## Summary
+Resolved 6 pre-existing test failures in `tests/test_safety_integration.py` and `tests/test_scheduler.py`.
+
+## Resolved Failures
+
+### 1. `tests/test_safety_integration.py` (IntegrityError)
+- **Root Cause**: The test used a hardcoded string `"screen1"` for `screen_id` in `add_element`. However, `GraphManager.add_screen` generates a unique UUID. Since the hardcoded ID did not exist in the `screens` table, a SQLite `IntegrityError` (FOREIGN KEY constraint failed) was raised.
+- **Fix**: Modified the test to use the `screen_id` returned by `self.graph.add_screen()`.
+
+### 2. `tests/test_scheduler.py` (5x TypeError)
+- **Root Cause**: The `SchedulerManager.__init__` method signature was changed to require a `config` dictionary. The existing tests in `test_scheduler.py` were still calling the constructor without this argument.
+- **Fix**: Updated the `setUp` method in `test_scheduler.py` to pass a dummy configuration dictionary.
+
+## Verification
+Ran `python -m pytest` and confirmed all 31 tests passed.

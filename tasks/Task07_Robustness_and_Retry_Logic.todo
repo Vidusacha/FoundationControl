@@ -1,0 +1,47 @@
+# Task 07: Automated Error Recovery & Retry Logic (Robustness Upgrade)
+
+## Goal
+Implement a robust retry and recovery mechanism for the `Pipeline` and `ScannerEngine` to handle transient errors (e.g., window focus loss, OCR timeouts, or temporary game freezes) without crashing the entire run.
+
+## Context
+Currently, if an exception occurs during a step (like `capture_window` failing due to a window being minimized), the `Pipeline` might terminate or leave the run in an inconsistent state. We need a way to "wait and retry" or "skip and log" gracefully.
+
+## Technical Requirements
+1.  **`src/pipeline.py` (Retry Decorator/Logic):**
+    - Implement a retry mechanism for the `Scan -> Update Graph -> Decision -> Interaction` loop.
+    - If a step fails (e.g., `capture_window` returns a blank image or throws an error), the pipeline should:
+        1. Log the error in the `manifest`.
+        2. Wait for a configurable `retry_delay` (from `config.json`).
+        3. Attempt the step again (up to `max_retries`).
+        4. If all retries fail, mark the step as `status: failed` and move to the next iteration or terminate gracefully.
+2.  **`src/capture.py` (Window Focus Recovery):**
+    - If `capture_window` detects a blank/black frame (due to focus loss), it should trigger a "re-focus" attempt using `src/window.py`.
+3.  **`config.example.json` (New Configuration):**
+    - Add a `robustness` section:
+      ```json
+      "robustness": {
+        "max_retries": 3,
+        "retry_delay": 2.0,
+        "re-focus_on_blank": true
+      }
+      ```
+4.  **Logging:**
+    - All retries must be logged in the run's `manifest.log` or as warnings in the `manifest`.
+
+## Deliverables
+- `src/pipeline.py` (updated with retry logic).
+- `src/capture.py` (updated with focus recovery).
+- `src/config.py` (to support new config fields).
+- `config.example.json` (updated).
+- `tests/test_pipeline_robustness.py` (new test suite to simulate failures and verify retries).
+
+## Verification (Success Criteria)
+- [ ] A simulated `capture_window` error (via Mock) triggers exactly `max_retries` attempts before failing.
+- [ ] The pipeline successfully recovers if the second attempt succeeds.
+- [ ] The `manifest` contains a record of the retries/failures.
+- [ ] The `Pipeline` does not crash when a transient exception is raised.
+
+## Constraints
+- **No Infinite Loops:** Retries must have a hard limit.
+- **Graceful Failure:** If a retry fails, the system must not hang; it must log the failure and exit the run cleanly.
+- **Safety First:** Retry logic must not bypass the `Safety Lock`.

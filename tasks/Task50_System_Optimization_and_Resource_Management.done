@@ -1,0 +1,22 @@
+# Task50_System_Optimization_and_Resource_Management — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-24 12:00 UTC
+
+## Summary
+Проведен аудит и оптимизация системных ресурсов и управления задачами.
+
+## Changes
+- `src/scheduler_manager.py` — добавлена потокобезопасность (threading.Lock) в `_run_command` и исправлен парсинг CSV в `list_tasks` с использованием модуля `csv`.
+- `design.md` — обновлена документация в части управления ресурсами, оптимизации памяти и контроля конкурентности.
+- Использованы оптимизации в `src/cleanup.py` (очистка по возрасту/количеству) и `src/monitor.py` (потоковое чтение логов).
+
+## Verification
+- Команда: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest`
+- Результат: 130 passed in 7.67s.
+
+## Critical_Notes
+Нет.
+
+## Questions / Required input
+Нет.

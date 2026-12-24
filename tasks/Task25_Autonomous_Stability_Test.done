@@ -1,0 +1,21 @@
+# Task 25 — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 08:55 UTC
+
+## Summary
+Implemented a stability simulation test suite to verify the core requirements of Task 25. This includes testing the scheduler, watcher logic, pipeline error recovery (retries), SQLite database integrity, and error logging.
+
+## Changes
+- `config/test_stability.json` — created new test configuration.
+- `tests/test_stability_simulation.py` — added new simulation test suite.
+
+## Verification
+- Command: `.venv/Scripts/python -m pytest tests/test_stability_simulation.py`
+- Result: All 5 simulation tests passed (scheduler, watcher detection, pipeline retries, sqlite integrity, and error logging).
+
+## Critical_Notes
+No.
+
+## Questions / Required input
+Нет.

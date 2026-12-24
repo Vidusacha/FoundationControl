@@ -1,0 +1,22 @@
+# Task 26 — Documentation and Contract Formalization
+
+Status: todo
+Created_at: 2026-12-23 09:15 UTC
+
+## Goal
+Finalize the project's documentation and formalize the Architect's role to resolve pending items in the roadmap.
+
+## Context
+The core implementation (Steps 0-12) is complete and stability has been verified. The project now requires professional polish and formalization of the agent interaction protocols.
+
+## Requirements
+1. **Formalize Architect Contract:** Create `ARCHITECT_AGENT_REVIEW.md` as a formal document defining the contract for the Architect role and the handoff process.
+2. **Fix Documentation Inaccuracies:**
+    - Review and update `README.md`.
+    - Review and update `USAGE.md`.
+3. **Final Roadmap Update:** Ensure `roadmap.md` reflects the transition from "Implementation" to "Maintenance/Deployment".
+
+## Acceptance Criteria
+- `ARCHITECT_AGENT_REVIEW.md` exists and is clear.
+- `README.md` and `USAGE.md` are updated and accurate.
+- `roadmap.md` is updated to reflect completed steps and new status.

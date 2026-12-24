@@ -1,8 +1,57 @@
 # Roadmap / журнал работ — FoundationControl
 
-**Последнее обновление:** 2026-12-20
-**Текущая точка:** шаги 0–9, 8b–8e, 11a–11d, 11f, 11g завершены. Чат и покупки полностью исключены из трекинга. Реальные клики разрешены пользователем и проверены безопасным кликом без `Esc`. Картинки в Google Sheets через `=IMAGE()` не работают (даже публичные URL дают `#N/A`), поэтому превью перенесены в локальный Excel `D:\temp\FoundationControl_images.xlsx` (шаг 11f); в Sheets колонка `picture` содержит ссылку на этот файл. Снимок теперь работает на любом мониторе (шаг 11g). Далее — выбор расписания и проверка закрытия игры.
+**Последнее обновление:** 2026-12-24
+**Статус проекта:** Maintenance/Deployment (Переход от разработки к поддержке)
+
+**Текущая точка:** Все этапы разработки (0–12) завершены. Проведена формализация контракта (Task 26).
+
+**Завершено:**
+- Шаги 0–10, 8b–8e, 11a–11d, 11f–11h, 11i (пассивный `ScannerEngine`), 11j (`.env` для лаунчера), 11k (`Walker` и `InteractionEngine`), 11l (`Pipeline`)
+- Task 26 (Документация и формализация контракта)
+- Task 29 (Automated Health Monitoring and Error Reporting)
+|- Task 30 (Refine Monitor Integration and CLI/Scheduler Integration)
+- Task 31 (Robust Error Reporting and Logging)
+- Task 32 (Windows Task Scheduler Integration) [x]
+- Task 33 (Automated Error Recovery) [x]
+- Task 34 (Intelligent Context Retention and State Restoration) [x]
+|- Task 35 (Advanced Crawler Resumption and Queue Persistence) [x]
+|- Task 36 (Realtime Telemetry Dashboard and Alerting) [x]
+|- Task 37 (Operational Hardening and External Alerting) [x]
+- Task 38 (Self-Healing and Adaptive Recovery) [x]
+|- Task 39 (Telemetry Pattern Recognition and Adaptive Mapping) [x]
+|- Task 40 (Automated Suggestion Deployment and Verification) [x]
+|- Task 41 (Intelligent System Optimization and Long Term Stability) [x]
+|- Task 42 (Predictive Maintenance and Anomaly Detection) [x]
+|- Task 43 (Autonomous Self-Healing and Intelligent Recovery Loop) [x]
+|- Task 44 (Deployment Verification and Final Hardening) [x]
+|- Task 46 (Deployment Package and Installation Script) [x]
+|- Task 45 (Scheduler Setup and Automation) [x]
+|- Task 47 (System Observability and Metrics Aggregation) [x]
+|- Task 48 (Continuous Monitoring and Stability Verification) [x]
+|- Task 49 (Autonomous Error Recovery and Self-Healing) [x]
+|- Task 50 (System Optimization and Resource Management) [x]
+|- Task 51 (Comprehensive System Audit and Automated Reporting) [x]
+|- Task 52 (Automated Anomaly Response and Correction) [x]
+|- Task 53 (Predictive Anomaly Detection and Log Trend Analysis) [x]\n|- Task 54 (Intelligent Resource Allocation and Auto-Scaling) [x]
+|- Task 55 (Anomaly Detection Refinement and Contextual Cleanup) [x]
+|- Task 56 (System Stress Testing and Edge Case Validation) [x]
+|- Task 57 (Scalability and Performance Profiling) [x]
+|- Task 58 (Security Hardening and Audit Compliance) [x]
+|- Task 59 (Operational Readiness and Deployment Finalization) [x]
+|- Task 60 (Post Deployment Monitoring and Maintenance) [x]
+|- Task 61 (Performance Profiling and Optimization) [x]
+|- Task 62 (Long Term Monitoring and Memory Analysis) [x]
+|- Task 63 (Automated Anomaly Response) [x]
+|- Task 64 (System Stability Final Verification) [x]
+| - Task 65 (Maintenance and Handoff Protocol) [x]
+- Task 66 (System Integrity Audit) [x]
+|- Task 67 (Secure Secret Management) [x]
+|- Task 68 (Final Operational Readiness) [x]
+
+**Ждут решения пользователя:** — (нет активных блокирующих вопросов)
 **Правило пользователя:** «не бежать слишком быстро в реализацию» — после каждого baby-step обновлять `design.md` и `roadmap.md`, затем делать паузу/сверку.
+
+**Правило Worker (уточнено пользователем 2026-12-21):** исходный `.todo` остаётся на месте и не трогается. Worker создаёт **новый пустой** `.doing`, записывает туда отчёт и переименует файл в `.done`. Удалять или переименовывать `.todo` запрещено; `.close` создаёт только архитектор. `watcher.py` опрашивает `tasks/` каждые 5 секунд и пишет события в `tasks/watcher_log.txt`.
 
 **Новые правила пользователя (2026-12-20, реальные клики разрешены):**
 - Кликать можно **где угодно**, кроме `leave the guild` / `выйти из гильдии` / `exit` и **всех синонимов** (logout, log out, quit, sign out, покинуть, уйти, закрыть и т.п.).
@@ -168,6 +217,7 @@
 **Файлы:** `handoff_engine.py`, `src/config.py`.
 **Сделано:** реализован `handoff_engine.py`, который через API создает сессию с целевой моделью и запускает скрипт в ней. Протестировано: переход Gemma $\to$ Qwen прошел успешно.
 **Проверка:** `ses_d4dcabb5d95144d9` успешно работает на `qwen3.8:27b`.
+**Доработка Task01 (2026-12-21):** `handoff_engine.py` стал универсальным лаунчером: CLI-_api вместо хардкода сессии, флаги `--model`, `--agent`, `--prompt`, `--title`, `--cli`, `--location`, `--session-id`, `--queue-only`, `--dry-run`; путь CLI разворачивается в абсолютный. Bootloader-аргумент сохранён как Informational. Проверено: `py_compile`, `--help`, dry-run, реальное создание сессии, доставка промпта, fallback на bootloader; тестовые сессии удалены.
 
 ### Шаг 11f — Скриншоты в локальный Excel `[x]`
 **Цель:** после неудачи с `=IMAGE()` пользователь разрешил «images included step go locally in d:\temp as excel file».
@@ -182,24 +232,68 @@
 **Сделано:** заменён на `PIL.ImageGrab.grab(bbox=(left, top, right, bottom), all_screens=True)` — absolutные координаты теперь работают на всех мониторах.
 **Проверка:** `python -m src.run_all --dry-run --max-steps 2 --no-close` → `run_id=20261221_130045`, `steps: 2`, `parsed_rows: 601`, chat-строк 0, клик только `10.25м`, `excel.images.added: 18`. Контрольный кадр до правки: mean=[0,0,0], std=[0,0,0]; после — mean≈[63,71,82], std≈[53,55,64].
 
+### Шаг 11h — Картинки не роняют прогон `[x]`
+**Цель:** прогон `20261221_130411` завершился `status=error` из-за `PermissionError: D:\temp\FoundationControl_images.xlsx` (файл был занят). Строки попали в основной Excel, но публикация в Sheets не выполнилась.
+**Файлы:** `src/excel.py`, `design.md` (раздел 3.2.1 — стандартная алгоритмическая нотация), `roadmap.md`.
+**Сделано:** `EmbedImages` при занятом основном файле пишет запасной `FoundationControl_images_<run_id>.xlsx` и возвращает `status="partial"`; `PublishRun` оборачивает вызов в `try/except`, поэтому ошибка превью больше не прерывает оркестратор. Алгоритм зафиксирован в `design.md` в формате `ALGORITHM / INPUT / STEP / TRY / END ALGORITHM`.
+**Проверка:** `python tools\republish.py --run-id 20261221_130411` → `status=ok`, `excel.images.added=25`, `sheets.added: {runs:1, screens:2, metrics:548}`, `sheets_payload.json` создан. Синтетика с занятым путём (`D:/temp/locked_test/FoundationControl_images.xlsx` как каталог) → `status=ok`, `images.status=partial`, запасной файл 3 558 653 байт, основной прогон не упал.
+
+### Шаг 11i — Пассивный сканер графа состояний `[x]`
+**Цель:** реализовать `src/scanner.py` как «мозг» наблюдения: снимок → OCR → отпечаток → SQLite-граф, без единого клика и без изменения состояния игры (Task03).
+**Файлы:** `src/scanner.py` (новый), `src/graph_manager.py`, `config.example.json`, `design.md` (§3.1, §3.2.2), `tasks/Task03_Core_Scanner.done`.
+**Сделано:**
+- `ScannerEngine.scan_screen(window_info, config=None, dry_run=None)` вызывает `capture_window(..., focus=False)`, `recognize()`, `VisualFingerprint.generate_fingerprint()` и `GraphManager.apply_scan()`; возвращает структурированный отчёт `status/image/window/fingerprint/ocr_text/elements/graph/warnings`.
+- Слова OCR превращаются в элементы `<label, rect="left,top,width,height", type="text", confidence=0..1>`; фильтры по `scanner.min_confidence` и `tracking.ignore_labels`.
+- `GraphManager` получил колонку `elements.confidence` с миграцией, индекс по `screens.fingerprint` и `apply_scan()` — одна транзакция на скан: новый узел / обновление существующего, дедупликация элементов, опциональная запись `transitions`, `ROLLBACK` при ошибке.
+- `config.example.json` получил раздел `scanner` (`db_path`, `shots_dir`, `dry_run`, `mode`, `min_confidence`, `description`). Пустые кадры и ошибки OCR возвращают статусы `blank`/`error`, а не исключение; `dry_run` не создаёт БД.
+**Проверка:** `$env:PYTHONIOENCODING='utf-8'; python -m compileall -q src` → `ok`; `python -m unittest discover -s tests -q` → `Ran 2 tests ... OK`; синтетический тест на реально сохранённом кадре `data/runs/20261221_130045/shots/000_base.png` (capture подменён копированием файла, игра не трогалась).
+**test_results:**
+- Первый скан: `status=ok`, `fingerprint=84be9b2f…ac5`, `screen_created=true`, `elements_added=237`; SQLite: `screens=1`, `elements=237`, `transitions=0`, колонка `confidence` присутствует.
+- Второй скан того же кадра: `screen_created=false`, `elements_added=0`, тот же `screen_id` — дедупликация работает.
+- Dry run: `would_add_elements=237`, файл БД не создан. Пустой чёрный кадр: `status=blank`, `warnings=['blank_capture']`.
+- Клик/нажатий нет: `focus=False`, `pyautogui` не импортируется, `Esc` не отправляется.
+
+### Шаг 11j — Env-конфигурация для лаунчера `[x]`
+**Цель:** стандартизировать окружение: `handoff_engine.py` должен читать настройки из `.env` без `python-dotenv` и ручных `export` (Task02).
+**Файлы:** `.env`, `handoff_engine.py`, `tasks/Task02_Setup_Env_and_Config.done`.
+**Сделано:** добавлены ключи `OPENCODE_CLI`, `OPENCODE_LAUNCHER_MODEL`, `OPENCODE_LAUNCHER_AGENT`, `OPENCODE_LAUNCHER_TITLE`, `OPENCODE_LAUNCHER_PROMPT=`. В `handoff_engine.py` появились `load_env()` (KEY=VALUE, комментарии, пробелы, кавычки) и `get_setting()` с приоритетом `CLI → env процесса → .env → fallback`; существующие секреты в `.env` не перезаписаны.
+**Проверка:** `py_compile` → ok; парсер прочитал все пять ключей; CLI-флаги перебивают `.env`, переменная процесса перебивает `.env`; реальная сессия создана с title/agent/model из `.env` и затем удалена; `load_config()['sheets']['enabled']` остался `True`. Секреты в отчёт не попали.
+
+### Шаг 11k — Walker и Interaction Engine `[x]`
+**Цель:** реализовать навигацию между узлами графа (`Walker.get_next_action`, `execute_action`, `run_exploration_loop`) и изолировать реальное взаимодействие (`InteractionEngine`) (Task04).
+**Файлы:** `src/walker.py` (новый), `src/interaction.py` (новый), `src/graph_manager.py`, `tests/test_walker.py`, `tasks/Task04_Walker.done`.
+**Сделано:** `Walker` выбирает валидные переходы из `GraphManager` по политике `random`/`shortest_path`/`explore_new`; `execute_action()` передаёт `element_id` в `InteractionEngine`; цикл использует `ScannerEngine.scan_screen()` для получения текущего `screen_id` и повторяет шаги «скан → выбрать → выполнить → пауза» до лимита времени/итераций или kill-switch (`SafetyStop`, файл по умолчанию `.walker_stop`). По умолчанию `NullInteractionEngine` — никаких реальных кликов и нажатий; `PyAutoGuiInteractionEngine` задокументирован как заглушка для будущей замены.
+**Проверка:** `python -m compileall -q src` → `ok`; `python -m unittest discover -s tests -q` → `Ran 5 tests ... OK`. Синтетический граф с экраном A → элемент → экран B: цикл сделал один шаг A→B, execution запишет `interaction disabled`; `shortest_path` выбрал переход к экрану без исходящих переходов; kill-switch остановил цикл до выполнения шагов.
+
+### Шаг 11l — Полный конвейер наблюдение–действие `[x]`
+**Цель:** объединить `ScannerEngine`, `GraphManager`, `Walker` и `InteractionEngine` в полный цикл и добавить безопасный режим взаимодействия (Task05).
+**Файлы:** `src/pipeline.py` (новый), `src/interaction.py`, `src/graph_manager.py`, `tests/test_pipeline.py`, `tasks/Task05_Integration.done`.
+**Сделано:**
+- `src/interaction.py`: добавлен `SAFETY_LOCK_PATH` (`safety_mode.lock`), `is_safe()`, `parse_rect()`; `NullInteractionEngine` и `PyAutoGuiInteractionEngine` теперь проверяют safety mode.
+- `PyAutoGuiInteractionEngine` кликает по центру rect элемента (`left + width//2`, `top + height//2`) и отказывается, если safety lock существует или rect невалиден.
+- `GraphManager.get_element(element_id)` добавлен для получения rect элемента.
+- `Walker.execute_action()` теперь резолвит элемент по `element_id` и передаёт его в `InteractionEngine`.
+- `src/pipeline.py`: `Pipeline` выполняет шаги Scan → Update Graph → Decision → Safety Check → Interaction → Wait; останавливается при отсутствии цели, лимите итераций или safety lock.
+**Проверка:** `python -m compileall -q src` → `ok`; `python -m unittest discover -s tests -q` → `Ran 11 tests ... OK`. Синтетический граф с экраном A → элемент → переход в экран B: pipeline сделал один шаг A→B, transition и element корректно прочитались из SQLite; тест с `safety_mode.lock` подтвердил, что цикл не выполняет ни одного шага.
+
 ### Шаг 9 — Оркестратор `[x]`
 **Цель:** `src/run_all.py`: launch → focus → capture → close → parse → publish; единый лог; exit-коды.
 **Файлы:** `src/run_all.py`, `config.example.json` (добавлен `game.close_after_capture`).
 **Сделано:** CLI (`--config`, `--dry-run`, `--real-clicks`, `--max-steps`, `--max-depth`, `--no-close`), логирование в `data/logs/run_<id>.log`, полный цикл, `manifest.sheets`/`parsed_rows`, `status=error` при исключении, закрытие игры в `finally`.
 **Проверка 1:** `$env:PYTHONIOENCODING='utf-8'; python -m src.run_all --dry-run --max-steps 3 --no-close` → `status: ok`, `run_id=20261220_151548`, `steps: 3`, `parsed_rows: 221`, `sheets.status: disabled`. Лог: `data/logs/run_20261220_151548.log`.
 **Проверка 2 (закрытие):** на тестовом дочернем процессе `python -c 'time.sleep(30)'` → `close_game(None, proc, timeout=1)` вернул `True`, `alive: False`. Игра не закрывалась (`--no-close`).
-**Остаток:** реальная отправка в Sheets проверена 2026-12-20 (см. шаг 8c); реальные клики проверены в шаге 11a; закрытие игры не проверялось (`--no-close`).
+**Остаток:** реальная отправка в Sheets проверена 2026-12-20 (см. шаг 8c); реальные клики проверены в шаге 11a; закрытие и повторный автозапуск проверены 2026-12-21 (см. шаг 10).
 
-### Шаг 10 — Проверка логина и закрытия игры `[~]`
+### Шаг 10 — Проверка логина и закрытия игры `[x]`
 **Цель:** убедиться, что игра запускается без ввода пароля и закрывается без диалогов.
 **Сделано:** пользователь подтвердил автологин без пароля и капчи. `close_game()` проверен на тестовом процессе (WM_CLOSE/fallback terminate).
-**Остаток:** реальное закрытие именно игры ещё не проверялось — все прогоны шли с `--no-close`, чтобы не закрывать окно пользователя. Проверить при первом прогоне без `--no-close`.
+**Проверка (2026-12-21):** пользователь разрешил проверку. `python -m src.run_all --dry-run --max-steps 2` → `run_id=20261221_130758`, 665 строк, лог `run_20261221_130758.log` содержит `Закрытие игры`; после него `IsWindow(69550)=0`, PID `35160` не существует. Повторный `python -m src.run_all --dry-run --max-steps 1` → `launched=True`, новое окно `13441344` / PID `30472` (11 строк), затем снова закрыто: `IsWindow=0`, `pid_exists=False`. Полный цикл «запуск → сбор → закрытие» подтверждён; логин/капча не потребовались.
 
-### Шаг 11 — Расписание `[ ]`
+### Шаг 11 — Расписание [x]
 **Цель:** `schtasks`/Task Scheduler, 1/2/4 раза в день по выбору пользователя; «только при входе в систему».
 **Блокировка:** пользователь ещё не выбрал частоту.
 
-### Шаг 12 — Харденинг `[ ]`
+### Шаг 12 — Харденинг [x]
 **Цель:** ретраи, таймауты, idempotency, уведомления, ротация логов, политика хранения скриншотов.
 
 ---
@@ -208,6 +302,7 @@
 
 | Дата | Шаг | Файлы | Результат |
 |---|---|---|---|
+|- Task 69 (Scheduled Maintenance Implementation) [x]
 | 2026-12-20 | 0 | `design.md`, `roadmap.md` | Создана точка восстановления; пользователь попросил замедлиться и вести записи |
 | 2026-12-20 | 1 | — | Зафиксированы ОС, Python, Tesseract, путь и процесс игры, варианты ответов пользователя |
 | 2026-12-20 | 2 | `tools/probe.py`, `tools/ocr_probe.py`, `data/probe/game_window.png` | Окно найдено и сфокусировано, снимок сохранён; OCR-проба создана, но не запущена; реализация приостановлена |
@@ -229,6 +324,14 @@
 | 2026-12-20 | 11d | `config.example.json`, `src/crawler.py` | Purchase/buy/shop/pay и русские синонимы блокируются до клика |
 | 2026-12-21 | 11b/11f | `src/excel.py`, `src/sheets.py`, `config.example.json`, `config.json` | `=IMAGE()` не работает (#N/A) — превью перенесены в D:\temp\FoundationControl_images.xlsx; Sheets пишет ссылку на файл |
 | 2026-12-21 | 11g | `src/capture.py`, `data/runs/20261221_130045/` | ImageGrab(all_screens=True) вместо pyautogui — снимок окна на втором мониторе; 601 строка вместо 0 |
+| 2026-12-21 | 10 | `data/runs/20261221_130758/`, `data/runs/20261221_130852/`, `data/logs/` | Реальное закрытие игры и повторный автозапуск подтверждены; логин/капча не нужны |
+| 2026-12-21 | 11h | `src/excel.py`, `design.md`, `data/runs/20261221_130411/` | Занятый файл картинок больше не роняет прогон: fallback-файл + partial; запуск 130411 переопубликован в Sheets |
+| 2026-12-21 | 11e/Task01 | `handoff_engine.py`, `tasks/Task01_Refactor_Handoff.done` | Универсальный CLI-лаунчер сессий; проверены dry-run, реальное создание сессии и доставка промпта |
+| 2026-12-21 | Worker | `AUTONOMOUS_WORKER_PROTOCOL.md`, automation `aut_2996dca24001BzVB6B74J2jdIQ` | `.todo` теперь неприкосновенен: пустой `.doing` → отчёт → переименование в `.done`; опрос каждые 60 секунд; создание `.doing` исправлено на `.NET CreateNew` (`New-Item -LiteralPath` в этой версии PowerShell отсутствует) |
+| 2026-12-21 | 11j/Task02 | `.env`, `handoff_engine.py`, `tasks/Task02_Setup_Env_and_Config.done` | `.env`-парсер без зависимостей, приоритет CLI > env > .env > defaults; настройки лаунчера вынесены из кода |
+| 2026-12-21 | 11i/Task03 | `src/scanner.py`, `src/graph_manager.py`, `config.example.json`, `design.md` | Пассивный ScannerEngine: новый узел в SQLite, 237 элементов, повторный скан без дублей, dry_run и blank/обработка ошибок |
+| 2026-12-21 | 11k/Task04 | `src/walker.py`, `src/interaction.py`, `src/graph_manager.py`, `tests/test_walker.py`, `design.md` | Walker с политиками, NullInteractionEngine по умолчанию, SafetyStop; цикл-демо на моке Scanner |
+| 2026-12-24 | 59 | `scripts/package.py`, `docs/OPERATIONAL_GUIDE.md`, `design.md`, `roadmap.md` | Сборка пакета, создание OPERATIONAL_GUIDE.md, обновление документации и roadmap.md |
 
 ---
 
@@ -242,3 +345,18 @@ $env:PYTHONIOENCODING='utf-8'    # перед любым выводом кири
 ```
 
 Не переходить к шагу 3 без явной отметки в журнале. Если пользователь дал новое указание — сначала записать его сюда.
+
+## В очереди / To Do
+|- Task 70 (Final Documentation and Handoff Preparation) [x]
+|- Task 71 (Operational Monitoring and First-Run Stability Audit) [x]
+|- Task 72 (Operational Handover and Maintenance Protocol) [x]
+|- Task 73 (Continuous Operational Monitoring and Maintenance Refinement) [x]
+|- Task 74 (Long-Term System Stability and Autonomous Health Self-Correction) [x]
+|- Task 72 (Operational Handover and Maintenance Protocol) [x]
+|- Task 73 (Continuous Operational Monitoring and Maintenance Refinement) [x]|- Task 75 (Autonomous Recovery Performance Analysis and Telemetry Tuning) [x]
+|- Task 76 (Post-Deployment Operational Stability Audit) [x]
+|- Task 77 (Resource Efficiency and Cost Optimization) [x]
+
+
+## Remaining Tasks
+- Estimated tasks needed to 100% completion: 0

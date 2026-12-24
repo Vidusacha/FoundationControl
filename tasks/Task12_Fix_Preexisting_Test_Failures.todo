@@ -1,0 +1,33 @@
+# Task 12: Fix Pre-existing Test Failures
+
+## Goal
+Resolve the 6 failing tests identified during Task 11 to ensure a stable and healthy testing environment.
+
+## Context
+During the execution of Task 11, `pytest` reported 25 passed and 6 failed tests. These failures are pre-existing and were not caused by the changes in Task 11. They are located in:
+- `tests/test_safety_integration.py` (IntegrityError)
+- `tests/test_scheduler.py` (TypeError)
+
+Fixing these is necessary before moving on to new features to avoid compounding technical debt.
+
+## Files to read
+- `tests/test_safety_integration.py`
+- `tests/test_scheduler.py`
+- `src/walker.py`
+- `src/graph_manager.py`
+- `src/scheduler_manager.py`
+- `src/logging_setup.py`
+
+## Scope
+- Investigate the root cause of `IntegrityError` in `test_safety_integration.py`. This may involve checking how `GraphManager` and `Walker` interact with the SQLite database.
+- Investigate the root cause of `TypeError` in `test_scheduler.py`. This may involve checking how `SchedulerManager` builds command strings or parses CSV output from `schtasks`.
+- Apply fixes to the source code or the tests themselves if the tests are incorrectly implemented.
+- Do NOT modify the core functionality of the project unless it is necessary to fix the bug.
+
+## Acceptance criteria
+- `pytest` runs with 0 failures for all tests in the project.
+- The fixes do not introduce any new regressions.
+- The root cause of each failure is identified and documented in the task report.
+
+## Verification
+- Run `python -m pytest` and confirm that all tests (including the previously failing ones) pass.

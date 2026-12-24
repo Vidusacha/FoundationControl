@@ -1,0 +1,35 @@
+# Task41_Intelligent_System_Optimization_and_Long_Term_Stability.todo
+
+Status: todo
+Created_at: 2026-12-23 18:20 UTC
+
+## Goal
+Implement a closed-loop feedback system to verify that automated recovery actions actually resolve the underlying issues and prevent the system from blindly accepting incorrect suggestions.
+
+## Context
+With Task 40, we can now automatically deploy suggestions. However, we need a way to confirm that these actions were successful and to prevent "automated failure loops" (where the system keeps applying a wrong suggestion).
+
+## Proposed Steps
+
+### Phase 1: Verification Engine (The "Judge")
+- Create `src/validation.py` containing `ValidationEngine`.
+- The engine should be able to query the system state (e.g., check if a process is running, if a file exists, if a UI element is present) after a recovery action.
+- Implement a way to map "expected post-action state" to the recovery action.
+
+### Phase 2: Feedback Loop Integration
+- Update `RecoveryEngine` to record the *outcome* of an automated action (Success/Failure/Degradation) using the `ValidationEngine`.
+- Update `SuggestionLoader` or the telemetry logic to "downvote" or "discard" suggestions that repeatedly fail the validation step.
+- Add a `confidence_score` to suggestions in `recovery_suggestions.json`.
+
+### Phase 3: Safety Interlocks
+- Implement "Automatic Rollback" if a suggested action causes a new error or fails validation.
+- Implement a "Circuit Breaker" for automated recovery: if an automated suggestion fails $N$ times, stop automating that specific error type and revert to manual intervention.
+
+## Requirements
+- High reliability: The validation step must not itself cause errors.
+- Observability: Every validation result must be logged in the manifest.
+- Integration: Must work with existing `src/recovery.py` and `src/suggestions.py`.
+
+## Dependencies
+- `src/recovery.py` (Automated deployment)
+- `src/suggestions.py` (Action registry)

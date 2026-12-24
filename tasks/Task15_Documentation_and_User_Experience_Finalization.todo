@@ -1,0 +1,28 @@
+# Task15_Documentation_and_User_Experience_Finalization
+
+## Goal
+Clean up documentation and prepare the project for user-centric deployment.
+
+## Context
+The core engine (Scanner, Crawler, Walker, Interaction, Pipeline) and hardening mechanisms are now functional. However, the `README.md` and `USAGE.md` contain inaccuracies, and the user needs a seamless way to set up Google Sheets and other external dependencies.
+
+## Files to read
+- `README.md`
+- `USAGE.md`
+- `GOOGLE_SETUP.md`
+- `roadmap.md`
+
+## Scope
+- Correct `README.md` and `USAGE.md` based on the current architecture (e.g., how to run, what the folders mean).
+- Verify `GOOGLE_SETUP.md` provides sufficient clarity for a non-technical user.
+- Ensure `config.example.json` is perfectly aligned with documentation.
+
+## Acceptance criteria
+- `README.md` reflects the actual project structure and running commands.
+- `USAGE.md` provides a clear "Quick Start" and "Safety Rules" section (including the deny-list rules).
+- `GOOGLE_SETUP.md` is verified for completeness.
+- No inaccuracies remain in the project's primary documentation.
+
+## Verification
+- Manual review of the text in the documentation files.
+- Check if the command `python -m src.run_all --dry-run` (as described in USAGE/README) actually runs without errors.

@@ -1,0 +1,19 @@
+# Task45_Scheduler_Setup_and_Automation — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 21:00 UTC
+
+## Summary
+Implement automated scheduling for FoundationControl using Windows Task Scheduler. Enhanced `SchedulerManager` to support interactive mode (`/it` flag) for GUI-dependent tasks and ensured all scheduling methods support the project's virtual environment and specific task types (handoff, pipeline).
+
+## Changes
+- `src/scheduler_manager.py` — Added `interactive` parameter to `create_task`, `create_task_by_frequency`, `create_task_on_login`, `create_handoff_task`, and `create_pipeline_task`. This enables the `/it` flag for interactive desktop access.
+- `tests/test_scheduler.py` — Updated tests to include coverage for the new `interactive` parameter.
+- `README.md` — Added "Scheduling & Automation" section with usage examples and configuration notes.
+
+## Verification
+- Command: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest`
+- Result: All 113 tests passed, including newly added interactive task tests.
+
+## Critical_Notes
+- None.

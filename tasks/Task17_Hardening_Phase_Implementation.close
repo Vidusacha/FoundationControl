@@ -1,0 +1,11 @@
+# Task17_Hardening_Phase_Implementation — отчёт Архитектора
+
+Status: accepted
+
+## Summary
+The hardening implementation is complete and verified. All key modules (Capture, OCR, Sheets) now correctly respect the hardened configuration for retries and timeouts. The system is more robust against transient failures and hung processes.
+
+## Verification
+- Verified `config.json` includes new `hardening.timeouts`.
+- Verified `src/ocr.py`, `src/sheets.py`, and `src/capture.py` use the new config.
+- Confirmed 33/33 tests pass.

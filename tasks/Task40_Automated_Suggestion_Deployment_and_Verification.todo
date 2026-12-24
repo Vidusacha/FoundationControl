@@ -1,0 +1,35 @@
+# Worker Task: Task40_Automated_Suggestion_Deployment_and_Verification
+
+## Context
+Following Task 39, we now have `recovery_suggestions.json` which contains pattern-based recovery mappings identified from telemetry. The current system is "Human-in-the-loop", requiring manual intervention to turn suggestions into code/mappings.
+
+To move towards full autonomy, we need a bridge.
+
+## Goal
+Implement a mechanism to safely transition suggestions from `recovery_suggestions.json` into the active `RecoveryEngine` via configuration or automated registration, including a validation step.
+
+## Objectives
+- [ ] **Implement Suggestion Importer:** Create a utility/method in `src/recovery.py` or a new module `src/suggestions.py` that reads `recovery_suggestions.json`.
+- [ ] **Automated Mapping Registration:** Allow the `RecoveryEngine` to be initialized with a set of mappings loaded from the suggestion file.
+- [ ] **Validation/Canary Mode:** 
+    - Implement a "Canary Run" or "Dry-run" mode where new mappings are tested against known error patterns in a simulated environment (using mocks/telemetry) before being applied to the production `RecoveryEngine`.
+    - Ensure that the automated import does not overwrite existing manual mappings unless explicitly requested.
+- [ ] **Audit Logging:** Every automated mapping application must be logged in the `manifest` and `telemetry` for traceability.
+- [ ] **Integration Test:** Add tests in `tests/test_recovery.py` to verify the import process, mapping correctness, and the safety of the canary mode.
+
+## Constraints & Requirements
+- **Safety First:** No automated mapping should be applied to a live session without a "safety" check (e.g., dry-run or a flag).
+- **Traceability:** The `manifest` must record when a mapping was automatically applied.
+- **Modularity:** Keep the suggestion logic separate from the core engine logic to maintain clean separation of concerns.
+
+## Acceptance Criteria
+- `recovery_suggestions.json` can be loaded into `RecoveryEngine`.
+- The `RecoveryEngine` correctly executes a mapped action that was loaded from the suggestion file.
+- A "Canary" check can successfully prevent a bad mapping (e.g., one with low confidence) from being used.
+- The task ends with a `.done` report and updated tests.
+
+## Files to Touch
+- `src/recovery.py`
+- `src/telemetry.py` (potentially for audit logging)
+- `tests/test_recovery.py`
+- `tasks/Task39_Telemetry_Pattern_Recognition_and_Adaptive_Mapping.done` (for reference)

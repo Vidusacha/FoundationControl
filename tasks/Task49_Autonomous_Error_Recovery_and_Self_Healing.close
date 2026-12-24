@@ -1,0 +1,19 @@
+# Task49_Autonomous_Error_Recovery_and_Self_Healing — отчёт Worker
+
+Status: closed
+Closed_at: 2026-12-24 18:05 UTC
+
+## Summary
+Implemented a closed-loop autonomous recovery system using `RecoveryOrchestrator` which integrates with `Monitor` and `HealthMonitor`. It maps error patterns to recovery actions and verifies the outcome.
+
+## Changes
+- `src/recovery_orchestrator.py` — created new orchestrator component.
+- `src/exceptions.py` — added `ConnectionError` and `SheetsError`.
+- `src/recovery.py` — updated `RecoveryEngine` to support mapping and return action names.
+- `tests/test_recovery_orchestrator.py` — added comprehensive integration tests.
+
+## Verification
+- All 127 tests passed (including `tests/test_recovery_orchestrator.py`).
+- Source files inspected and verified.
+- Error recovery mapping works for `WindowLostError`, `TransientOCRFailureError`, `ConnectionError`, and `SheetsError`.
+- `RecoveryOrchestrator` correctly handles error patterns from `Monitor`.

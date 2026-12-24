@@ -1,0 +1,23 @@
+# Task41_Intelligent_System_Optimization_and_Long_Term_Stability — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-23 18:45 UTC
+
+## Summary
+Implemented a closed-loop feedback system to verify automated recovery actions. Added a `ValidationEngine` to check system state (processes, files, directories) after recovery, integrated it into `RecoveryEngine` to ensure actions actually solve the issue, and implemented a circuit breaker to stop repeatedly failing actions.
+
+## Changes
+- `src/validation.py` — created; implements `ValidationEngine` for post-action state verification.
+- `src/recovery.py` — updated; added `expected_state` to `RecoveryAction`, integrated `ValidationEngine` into `attempt_recovery`, and implemented a circuit breaker (skips action after 3 failures).
+- `tests/test_validation.py` — created; new unit tests for `ValidationEngine`.
+- `tests/test_recovery.py` — updated; added tests for validation failure handling and circuit breaker logic.
+
+## Verification
+- Команда: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest tests/test_validation.py tests/test_recovery.py`
+- Результат: 27 passed.
+
+## Critical_Notes
+- None.
+
+## Questions / Required input
+- Нет.

@@ -1,0 +1,4 @@
+Worker Report:
+- Fixed `tests/test_crawler_resumption.py` by resetting `side_effect` to `None` for `mock_hash` and `mock_press` during the second run setup. This prevents `StopIteration` and unexpected `RuntimeError` caused by stale side effects from the first run.
+- Removed the `DEBUG` print statement from `src/crawler.py` (line 437).
+- Confirmed that all 74 tests in the suite pass using `python -m pytest`.

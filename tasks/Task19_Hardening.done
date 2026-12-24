@@ -1,0 +1,37 @@
+# Worker Report: Task19 Hardening Audit
+
+## Status
+Task completed according to provided steps.
+
+## Audit Results
+
+### 1. Retries & Timeouts
+- **Implemented:** 
+  - `src/capture.py`: `capture_window` uses `retry_call` with timeout.
+  - `src/ocr.py`: `recognize` uses `retry_call` with timeout.
+  - `src/sheets.py`: `service` and `append_rows` use `retry_call` with timeout.
+- **Gaps:**
+  - `src/interaction.py`: `PyAutoGuiInteractionEngine.execute` does not apply retry/timeout to the actual `pyautogui.click`.
+  - `src/scheduler_manager.py`: `_run_command` uses `subprocess.run` without a timeout.
+
+### 2. Idempotency
+- **Implemented:**
+  - Task creation via `schtasks /f` in `src/scheduler_manager.py`.
+  - Graph node/element updates in `src/graph_manager.py`.
+  - Manifest saving via atomic `tempfile` in `src/capture.py`.
+  - Sheets appending via `run_id` check in `src/sheets.py`.
+
+### 3. Log Management
+- **Implemented:**
+  - Log rotation using `RotatingFileHandler` in `src/logging_setup.py`.
+
+### 4. Resource/Storage Policy
+- **Implemented:**
+  - Cleanup of old runs and Excel image cache in `src/capture.py:cleanup_old_runs`.
+
+### 5. Error Notification
+- **Implemented:**
+  - Failure flagging in `manifest.json` and `NotificationManager` usage in `src/run_all.py`.
+
+## Conclusion
+The core hardening requirements are largely implemented. The remaining gaps are specific to timeouts/retries in the interaction engine and scheduler command execution. All current tests pass.

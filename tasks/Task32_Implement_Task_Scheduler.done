@@ -1,0 +1,17 @@
+# Task32_Implement_Task_Scheduler — Worker Report
+
+## Summary
+Implemented a CLI tool and updated the `SchedulerManager` to automate the creation of Windows Scheduled Tasks for the orchestrator.
+
+## Changes
+- **src/scheduler_manager.py**: Updated `create_pipeline_task` to accept an optional `python_executable` parameter, allowing tasks to run in specific virtual environments.
+- **scripts/setup_scheduler.py**: Created a new CLI utility to:
+    - Create tasks that run "At log on".
+    - Create tasks that run at a specific frequency (1, 2, or 4 times per day).
+    - Specify a custom Python executable.
+    - Delete existing tasks.
+- **tests/test_scheduler.py**: Added a new test case to verify that custom Python executables are correctly included in the scheduled task command.
+
+## Verification
+- Ran full test suite: `python -m pytest tests/test_scheduler.py`
+- All 11 tests passed successfully.

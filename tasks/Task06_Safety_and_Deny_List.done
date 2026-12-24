@@ -1,0 +1,28 @@
+# Task 06 Follow-up: Fix Safety Bypass in Walker - DONE
+
+## Results
+
+### 1. Changes Made
+- Updated `Walker.__init__` to accept and store `manifest` and `config`.
+- Updated `Walker.run_exploration_loop` to use provided `manifest` and `config` or fallback to stored `self.manifest` and `self.config`.
+- Ensured `Walker.execute_action` receives these parameters and passes them to `InteractionEngine.execute`.
+
+### 2. Verification
+- Added a new targeted test suite: `tests/test_walker_safety.py`.
+- The tests verify:
+  - Context (manifest/config) is passed correctly to the engine.
+  - The engine's safety check is triggered when context is provided.
+  - Denied targets are correctly blocked when context is provided.
+  - `Walker` correctly uses stored context if not provided in `run_exploration_loop`.
+
+### 3. Test Execution Output
+```bash
+$ python -m unittest tests/test_walker_safety.py
+...
+----------------------------------------------------------------------
+Ran 3 tests in 1.504s
+
+OK
+```
+
+The vulnerability where `Walker.run_exploration_loop` bypassed the `InteractionEngine` safety checks is now fixed.

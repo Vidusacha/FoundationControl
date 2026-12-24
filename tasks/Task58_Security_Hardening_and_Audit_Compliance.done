@@ -1,0 +1,22 @@
+# Task58_Security_Hardening_and_Audit_Compliance — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-24 15:00 UTC
+
+## Summary
+Проведен полный аудит безопасности и укрепление системы. Реализовано ограничение частоты (rate limiting) для основных компонентов, улучшена защита от утечки секретов в логах и повышена устойчивость механизма Safety Lock.
+
+## Changes
+- `src/scanner.py` — реализована поддержка `_throttle_factor` для ограничения частоты сканирования.
+- `src/walker.py` — реализована поддержка `_throttle_factor` для ограничения скорости обхода (wait_seconds).
+- `src/interaction.py` — улучшен метод `is_safe()` для более надежной проверки наличия `safety_mode.lock`.
+- `src/logging_setup.py` — обновлен `SecretRedactorFilter` для корректной работы с форматами JSON (обработка кавычек вокруг ключей).
+- `tests/test_logging_hardening.py` — обновлены тесты и добавлен тест на формат JSON.
+- `tests/test_interaction.py` — добавлен тест на проверку поведения при наличии директории вместо файла lock.
+
+## Verification
+- Команда: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest tests`
+- Результат: 164 passed, 0 failed.
+
+## Critical_Notes
+- Нет.

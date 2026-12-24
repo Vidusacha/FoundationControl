@@ -1,0 +1,46 @@
+# Task33_Implement_Automated_Error_Recovery — Architect's Plan
+
+## Goal
+Enhance the robustness of the autonomous pipeline by implementing an automated error recovery and self-healing mechanism. Currently, if a runtime error occurs (e.g., window lost, unexpected crash, or OCR failure), the pipeline might terminate prematurely.
+
+## Context
+- `src/pipeline.py` handles the main loop (Scan -> Decision -> Interaction).
+- `src/run_all.py` is the orchestrator.
+- `src/scheduler_manager.py` can be used to restart tasks if needed.
+
+## Requirements & Acceptance Criteria
+
+### 1. Define Recoverable vs. Fatal Errors
+- Implement a classification system for errors:
+  - **Recoverable:** Window lost (focus lost), unexpected pop-up (not a known element), intermittent OCR failure, process temporarily unresponsive.
+  - **Fatal:** Configuration error, invalid credentials, permanent crash of the game process, persistent permission errors.
+
+### 2. Implement a Retry/Recovery Loop
+- **In `Pipeline`:**
+  - If a `Recoverable` error occurs, attempt a "recovery action" (e.g., re-focus the window, wait and retry the scan, or attempt to close and restart the game).
+  - Implement a retry limit (e.g., max 3 attempts per error type).
+- **In `Orchestrator (run_all.py)`:**
+  - If the pipeline process exits with a specific "Recoverable" exit code, the orchestrator should log the event and potentially trigger a restart of the pipeline.
+
+### 3. Logging and Reporting
+- Every recovery attempt must be logged in `data/logs/run_<run_id>.log`.
+- Failed recovery attempts must be reported as `status=error` in the final manifest and Sheets/Excel reports.
+- If the recovery mechanism is triggered, it should be noted in the `manifest.json` for auditability.
+
+### 4. Testing
+- Create `tests/test_recovery.py` to simulate:
+  - A window being closed mid-run.
+  - A transient OCR failure.
+  - A process crash.
+- Verify that the system attempts recovery and eventually terminates or recovers successfully.
+
+## Implementation Plan
+1.  **Phase 1:** Define error categories and custom exception classes in `src/exceptions.py` (if not exists) or within `src/pipeline.py`.
+2.  **Phase 2:** Update `src/pipeline.py` to catch these exceptions and implement a basic retry loop with `src/window.py` recovery actions (re-focusing).
+3.  **Phase 3:** Implement more advanced recovery (game restart) via `src/run_all.py` or `src/window.py`.
+4.  **Phase 4:** Integration testing and documentation updates.
+
+## Constraints
+- Do not introduce infinite loops.
+- Do not ignore fatal errors; they must still stop the process.
+- Always prioritize "Safety First" (do not attempt to click if the window state is uncertain).

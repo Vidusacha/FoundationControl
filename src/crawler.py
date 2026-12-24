@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 import time
+import json
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Callable
@@ -15,6 +16,7 @@ from typing import Any, Callable
 import cv2
 import numpy as np
 import pyautogui
+from PIL import Image
 
 from .capture import (
     RunContext,
@@ -280,24 +282,63 @@ def perform_click(target: ClickTarget, config: dict[str, Any], hwnd: int) -> boo
     return True
 
 
+def _save_crawler_checkpoint(
+    ctx: RunContext,
+    queue: list[tuple[str, int, str | None]],
+    visited_hashes: set[str],
+    visited_targets: set[str],
+) -> None:
+    """Saves the current crawler state to a JSON file."""
+    checkpoint_path = ctx.root / "crawler_checkpoint.json"
+    data = {
+        "queue": queue,
+        "visited_hashes": list(visited_hashes),
+        "visited_targets": list(visited_targets),
+    }
+    with open(checkpoint_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, indent=2)
+
+
 def crawl(
     ctx: RunContext,
     manifest: dict[str, Any],
     window: WindowInfo,
     config: dict[str, Any],
     provider: TargetProvider | None = None,
+    throttle_factor: float = 1.0,
 ) -> dict[str, Any]:
     """Ограниченный DFS по экранам. Возвращает обновлённый manifest."""
+    if ctx.telemetry:
+        ctx.telemetry.emit("run_started", run_id=ctx.run_id, data={"step": len(manifest["steps"]), "screen_id": "base"})
+    
+    if ctx.profiler:
+        ctx.profiler.collect_once()
+        
     capture_cfg = config.get("capture", {})
     max_steps = int(capture_cfg.get("max_steps", 40))
     max_depth = int(capture_cfg.get("max_depth", 3))
-    delay = float(capture_cfg.get("click_delay_seconds", 0.5))
+    base_delay = float(capture_cfg.get("click_delay_seconds", 0.5))
+    delay = base_delay * throttle_factor
     back_key = str(capture_cfg.get("back_key", "esc"))
     dry_run = bool(capture_cfg.get("dry_run", True))
 
     visited_hashes: set[str] = set()
     visited_targets: set[str] = set()
     queue: list[tuple[str, int, str | None]] = [("base", 0, None)]
+
+    # Check for resumption
+    checkpoint_path = ctx.root / "crawler_checkpoint.json"
+    if manifest.get("resumed") and checkpoint_path.exists():
+        try:
+            with open(checkpoint_path, "r", encoding="utf-8") as f:
+                checkpoint = json.load(f)
+            queue = checkpoint.get("queue", [("base", 0, None)])
+            visited_hashes = set(checkpoint.get("visited_hashes", []))
+            visited_targets = set(checkpoint.get("visited_targets", []))
+        except Exception:
+            # If loading fails, we fall back to the default empty state
+            pass
+
     manifest["game"] = {
         "hwnd": window.hwnd,
         "pid": window.pid,
@@ -308,15 +349,35 @@ def crawl(
 
     while queue and len(manifest["steps"]) < max_steps:
         screen_id, depth, _ = queue.pop(0)
-        base_path = capture_window(ctx, window, f"{len(manifest['steps']):03d}_{slugify(screen_id)}", config)
+        if ctx.telemetry:
+            ctx.telemetry.emit("step_started", run_id=ctx.run_id, data={"step": len(manifest["steps"]), "screen_id": screen_id})
+        try:
+            res = capture_window(ctx, window, f"{len(manifest['steps']):03d}_{slugify(screen_id)}", config)
+            if isinstance(res, tuple):
+                base_path, base_image = res
+            else:
+                base_path, base_image = res, None
+                if base_image is None:
+                    try:
+                        base_image = Image.open(base_path)
+                    except Exception:
+                        base_image = None
+        except OSError as e:
+            manifest.setdefault("warnings", []).append(f"capture_failed: {e}")
+            if ctx.telemetry:
+                ctx.telemetry.emit("error", run_id=ctx.run_id, data={"type": "capture_error", "error": str(e)})
+            continue
         base_hash = file_hash(base_path)
         visited_hashes.add(base_hash)
         base_step = make_step(len(manifest["steps"]), screen_id, base_path, ctx)
         add_step(ctx, manifest, base_step)
-        if is_blank_capture(base_path):
+        if base_image is not None and is_blank_capture(base_image):
             manifest.setdefault("warnings", []).append(
                 f"blank_frame: {base_step['image']}"
             )
+            if ctx.telemetry:
+                ctx.telemetry.emit("error", run_id=ctx.run_id, data={"type": "blank_frame", "step": len(manifest["steps"])})
+
         if base_step["seq"] == 0:
             manifest["base_step"] = 0  # первый посадочный экран — база пользователя
 
@@ -370,11 +431,28 @@ def crawl(
                 continue
 
             clicked = perform_click(target, config, window.hwnd)
+            if ctx.telemetry:
+                ctx.telemetry.emit("click_performed", run_id=ctx.run_id, data={"target": target.label, "sent": clicked})
             time.sleep(delay)
 
             seq = len(manifest["steps"])
             child_id = f"{screen_id}/{slugify(target.label, f'x{target.x}y{target.y}')}"
-            child_path = capture_window(ctx, window, f"{seq:03d}_{slugify(child_id)}", config)
+            try:
+                res = capture_window(ctx, window, f"{seq:03d}_{slugify(child_id)}", config)
+                if isinstance(res, tuple):
+                    child_path, child_image = res
+                else:
+                    child_path, child_image = res, None
+                    if child_image is None:
+                        try:
+                            child_image = Image.open(child_path)
+                        except Exception:
+                            child_image = None
+            except OSError as e:
+                manifest.setdefault("warnings", []).append(f"child_capture_failed: {e}")
+                if ctx.telemetry:
+                    ctx.telemetry.emit("error", run_id=ctx.run_id, data={"type": "child_capture_error", "error": str(e)})
+                continue
             child_hash = file_hash(child_path)
             child_step = make_step(
                 seq,
@@ -391,7 +469,7 @@ def crawl(
                 },
             )
             add_step(ctx, manifest, child_step)
-            if is_blank_capture(child_path):
+            if child_image is not None and is_blank_capture(child_image):
                 manifest.setdefault("warnings", []).append(
                     f"blank_frame: {child_step['image']}"
                 )
@@ -399,10 +477,16 @@ def crawl(
             if child_hash not in visited_hashes:
                 visited_hashes.add(child_hash)
                 queue.append((child_id, depth + 1, target.key))
+                _save_crawler_checkpoint(ctx, queue, visited_hashes, visited_targets)
 
             if clicked and not dry_run and back_key:
                 pyautogui.press(back_key)
                 time.sleep(delay)
 
     finish_run(ctx, manifest, "ok_dry_run" if dry_run else "ok")
+    if ctx.telemetry:
+        ctx.telemetry.emit("run_finished", run_id=ctx.run_id, data={"status": manifest["status"]})
+    checkpoint_path = ctx.root / "crawler_checkpoint.json"
+    if checkpoint_path.exists():
+        checkpoint_path.unlink()
     return manifest

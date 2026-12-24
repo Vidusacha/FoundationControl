@@ -1,0 +1,38 @@
+# Task04_Walker — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-21 17:34 UTC
+
+## Summary
+Реализована навигация между узлами графа: `Walker.get_next_action()` выбирает валидный переход из `GraphManager` по политике `random` / `shortest_path` / `explore_new`; `Walker.execute_action()` передаёт `element_id` в `InteractionEngine`; `Walker.run_exploration_loop()` повторяет шаги «скан → выбрать → выполнить → пауза» до лимита времени/итераций или kill-switch. По умолчанию используется `NullInteractionEngine`, поэтому ни один реальный клик и ни одно нажатие не выполняются.
+
+## Changes
+- `src/walker.py` (новый): `WalkerTarget`, `Walker`, `SafetyStop`, `get_next_action()`, `execute_action()`, `run_exploration_loop()`.
+- `src/interaction.py` (новый): абстракция `InteractionEngine`, `NullInteractionEngine` (по умолчанию), заглушка `PyAutoGuiInteractionEngine`.
+- `src/graph_manager.py`: все соединения SQLite теперь закрываются через `GraphManager._db()`; поведение API не изменилось.
+- `tests/test_walker.py` (новый): 3 теста.
+- `design.md`: добавлены `src/walker.py`, `src/interaction.py`, раздел 3.2.3.
+- `roadmap.md`: шаг 11k и строка в журнале изменений.
+- `tasks/Task04_Walker.todo` — не трогался; маркер `.doing` создан отдельным пустым файлом и после отчёта переименован в `.done`.
+
+## Verification
+- `$env:PYTHONIOENCODING='utf-8'; python -m compileall -q src` → `compile=0`.
+- `$env:PYTHONIOENCODING='utf-8'; python -m unittest discover -s tests -q` → `Ran 5 tests ... OK` (`unittest=0`).
+- Синтетический граф: экран A → элемент `Button` → переход в экран B.
+- `shortest_path`: выбран переход к экрану B (у B нет исходящих переходов).
+- Цикл-демо на моке `ScannerEngine`: первый шаг A→B, execution записал `interaction disabled`; дальше текущий экран B не имеет переходов, цикл завершился.
+- Kill-switch (`SafetyStop`) остановил цикл до выполнения шагов.
+
+test_results:
+- `test_get_next_action_shortest_path`: target `target_screen_id=screen2`, `element_id=None`.
+- `test_run_exploration_loop_with_mock_scanner`: `len(results)=1`, `target.element_id=element_id`, `target.target_screen_id=screen2`, `execution={"executed": false, "reason": "interaction disabled"}`.
+- `test_safety_stop_prevents_loop`: результат пуст, цикл не выполнялся.
+
+## Critical_Notes
+- По умолчанию `Walker.interaction = NullInteractionEngine`; реальное взаимодействие разрешено только при явной передаче собственного `InteractionEngine`.
+- `PyAutoGuiInteractionEngine` не реализован: требует отображение координат элемента на экран; задокументирована как заглушка для будущей замены.
+- `SafetyStop` по умолчанию проверяет файл `.walker_stop`; метод `request()` создаёт этот файл.
+- Тест использовал синтетический граф и мок-сканер; живая игра, окно и реальные клики не использовались.
+
+## Questions / Required input
+- Нет.

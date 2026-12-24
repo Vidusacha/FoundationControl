@@ -1,0 +1,113 @@
+         424 function calls (421 primitive calls) in 0.014 seconds
+
+   Ordered by: cumulative time
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+        1    0.000    0.000    0.014    0.014 G:\My Drive\Projects\FoundationControl\src\pipeline.py:85(run)
+        1    0.010    0.010    0.010    0.010 {built-in method time.sleep}
+        2    0.000    0.000    0.002    0.001 G:\My Drive\Projects\FoundationControl\src\walker.py:63(get_next_action)
+        3    0.000    0.000    0.001    0.000 G:\My Drive\Projects\FoundationControl\src\pipeline.py:206(_run_step)
+        3    0.000    0.000    0.001    0.000 G:\My Drive\Projects\FoundationControl\src\pipeline.py:10(run_with_timeout)
+        8    0.000    0.000    0.001    0.000 {built-in method builtins.next}
+        8    0.000    0.000    0.001    0.000 G:\My Drive\Projects\FoundationControl\src\graph_manager.py:14(_db)
+        2    0.000    0.000    0.001    0.001 G:\My Drive\Projects\FoundationControl\src\graph_manager.py:242(get_transitions)
+        4    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:136(__enter__)
+        4    0.001    0.000    0.001    0.000 {built-in method _sqlite3.connect}
+        2    0.000    0.000    0.001    0.000 G:\My Drive\Projects\FoundationControl\src\interaction.py:64(is_safe)
+        2    0.000    0.000    0.001    0.000 G:\My Drive\Projects\FoundationControl\src\interaction.py:26(is_safe)
+        2    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:442(exists)
+        2    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:510(stat)
+        2    0.000    0.000    0.001    0.000 {built-in method nt.stat}
+        4    0.001    0.000    0.001    0.000 {method 'execute' of 'sqlite3.Connection' objects}
+        3    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:956(start)
+        3    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1059(join)
+        3    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:641(wait)
+        3    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:327(wait)
+    15/12    0.001    0.000    0.001    0.000 {method 'acquire' of '_thread.lock' objects}
+        3    0.000    0.000    0.001    0.000 {method 'join' of '_thread._ThreadHandle' objects}
+        3    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1001(_bootstrap)
+        3    0.000    0.000    0.001    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1028(_bootstrap_inner)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:984(run)
+        3    0.000    0.000    0.000    0.000 G:\My Drive\Projects\FoundationControl\src\pipeline.py:18(target)
+        1    0.000    0.000    0.000    0.000 G:\My Drive\Projects\FoundationControl\src\walker.py:115(execute_action)
+        1    0.000    0.000    0.000    0.000 G:\My Drive\Projects\FoundationControl\src\graph_manager.py:228(get_element)
+        1    0.000    0.000    0.000    0.000 G:\My Drive\Projects\FoundationControl\src\graph_manager.py:214(get_screen)
+        2    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:166(__fspath__)
+        2    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:227(__str__)
+        1    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:289(drive)
+        1    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:257(_parse_path)
+        4    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:145(__exit__)
+        3    0.000    0.000    0.000    0.000 {built-in method _thread.start_joinable_thread}
+        4    0.000    0.000    0.000    0.000 {method 'close' of 'sqlite3.Connection' objects}
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:870(__init__)
+        4    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\functools.py:544(decorating_function)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:620(set)
+        4    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\functools.py:36(update_wrapper)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:428(notify_all)
+        1    0.000    0.000    0.000    0.000 {method 'disable' of '_lsprof.Profiler' objects}
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:398(notify)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:592(__init__)
+       38    0.000    0.000    0.000    0.000 {built-in method builtins.getattr}
+        4    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:303(helper)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:281(__init__)
+        6    0.000    0.000    0.000    0.000 {method 'release' of '_thread.lock' objects}
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\_weakrefset.py:39(_remove)
+        1    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\random.py:345(choice)
+        2    0.000    0.000    0.000    0.000 {method 'fetchone' of 'sqlite3.Cursor' objects}
+        2    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_abc.py:38(_ignore_error)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\_weakrefset.py:85(add)
+       33    0.000    0.000    0.000    0.000 {method 'get' of 'dict' objects}
+        4    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\contextlib.py:108(__init__)
+        4    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\functools.py:504(lru_cache)
+        6    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:306(__exit__)
+        6    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1430(current_thread)
+        6    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:303(__enter__)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1137(is_alive)
+        1    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:237(_format_parsed_parts)
+        1    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\random.py:245(_randbelow_with_getrandbits)
+        2    0.000    0.000    0.000    0.000 {method 'fetchall' of 'sqlite3.Cursor' objects}
+        6    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:318(_is_owned)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:844(_newname)
+        2    0.000    0.000    0.000    0.000 G:\My Drive\Projects\FoundationControl\scripts\profile_pipeline.py:19(scan_screen)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1050(_delete)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:315(_acquire_restore)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1025(_set_native_id)
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1021(_set_ident)
+        6    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1148(daemon)
+       12    0.000    0.000    0.000    0.000 {built-in method _thread.get_ident}
+       10    0.000    0.000    0.000    0.000 {built-in method builtins.hasattr}
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:1268(_make_invoke_excepthook)
+        9    0.000    0.000    0.000    0.000 {method '__exit__' of '_thread.RLock' objects}
+        6    0.000    0.000    0.000    0.000 {method '__enter__' of '_thread.lock' objects}
+        1    0.000    0.000    0.000    0.000 <string>:2(__init__)
+        8    0.000    0.000    0.000    0.000 {built-in method builtins.isinstance}
+        3    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:312(_release_save)
+        1    0.000    0.000    0.000    0.000 <frozen ntpath>:146(splitdrive)
+        1    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:277(_raw_path)
+        8    0.000    0.000    0.000    0.000 {built-in method builtins.setattr}
+        4    0.000    0.000    0.000    0.000 {method 'update' of 'dict' objects}
+        9    0.000    0.000    0.000    0.000 {built-in method builtins.len}
+        3    0.000    0.000    0.000    0.000 {built-in method builtins.max}
+        3    0.000    0.000    0.000    0.000 {method 'add' of 'set' objects}
+        9    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\threading.py:605(is_set)
+        3    0.000    0.000    0.000    0.000 {method 'discard' of 'set' objects}
+        2    0.000    0.000    0.000    0.000 {method 'getrandbits' of '_random.Random' objects}
+        6    0.000    0.000    0.000    0.000 {method '__exit__' of '_thread.lock' objects}
+        1    0.000    0.000    0.000    0.000 {method 'replace' of 'str' objects}
+        4    0.000    0.000    0.000    0.000 {method 'append' of 'list' objects}
+        2    0.000    0.000    0.000    0.000 {built-in method nt._path_splitroot_ex}
+        3    0.000    0.000    0.000    0.000 {method 'append' of 'collections.deque' objects}
+        1    0.000    0.000    0.000    0.000 {built-in method sys.intern}
+        3    0.000    0.000    0.000    0.000 {method 'remove' of 'collections.deque' objects}
+        3    0.000    0.000    0.000    0.000 {built-in method _thread.allocate_lock}
+        3    0.000    0.000    0.000    0.000 {built-in method _thread.get_native_id}
+        3    0.000    0.000    0.000    0.000 {method 'is_done' of '_thread._ThreadHandle' objects}
+        1    0.000    0.000    0.000    0.000 G:\My Drive\Projects\FoundationControl\src\interaction.py:67(execute)
+        1    0.000    0.000    0.000    0.000 {method 'split' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 {method 'startswith' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:298(root)
+        1    0.000    0.000    0.000    0.000 {method 'join' of 'str' objects}
+        1    0.000    0.000    0.000    0.000 {method 'bit_length' of 'int' objects}
+        1    0.000    0.000    0.000    0.000 C:\Users\vinti\AppData\Local\Programs\Python\Python313\Lib\pathlib\_local.py:307(_tail)
+
+

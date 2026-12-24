@@ -1,0 +1,17 @@
+# Task47_System_Observability_and_Metrics_Aggregation — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-24 12:00 UTC
+
+## Summary
+Fixed the `AttributeError: 'SheetsPublisher' object has no attribute 'append_rows'` by restoring the `append_rows` method. The implementation was found to be incorrectly placed as dead code after a return statement in `publish_system_metrics`.
+
+## Changes
+- `src/sheets.py` — extracted `append_rows` from `publish_system_metrics` into a proper method of `SheetsPublisher`.
+
+## Verification
+- Команда: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest`
+- Результат: 119 passed
+
+## Critical_Notes
+- Нет

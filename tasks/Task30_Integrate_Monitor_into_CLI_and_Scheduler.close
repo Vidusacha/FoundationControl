@@ -1,0 +1,14 @@
+# Task30_Integrate_Monitor_into_CLI_and_Scheduler — отчёт Architect
+
+Status: closed
+Closed_at: 2026-12-23 14:00 UTC
+
+## Review Summary
+The integration of the Monitor into the CLI and Scheduler has been verified through a comprehensive review of the implementation and a successful full test suite execution.
+
+## Verification Details
+- **Implementation**: The Monitor is correctly invoked via `src/foundation_ctl.py` and integrated into the scheduling logic via `src/scheduler_manager.py`.
+- **Test Suite**: All 70 tests in the project passed, confirming that the new logic does not break existing functionality and that the monitor integration behaves as expected.
+
+## Final Verdict
+The task is successfully completed and verified.

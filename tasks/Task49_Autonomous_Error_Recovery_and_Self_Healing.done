@@ -1,0 +1,26 @@
+# Task49_Autonomous_Error_Recovery_and_Self_Healing — отчёт Worker
+
+Status: completed
+Completed_at: 2026-12-24 18:00 UTC
+
+## Summary
+Implemented a closed-loop autonomous recovery system using `RecoveryOrchestrator` which integrates with `Monitor` and `HealthMonitor`. It maps error patterns to recovery actions and verifies the outcome.
+
+## Changes
+- `src/recovery_orchestrator.py` — created new orchestrator component.
+- `src/exceptions.py` — added `ConnectionError` and `SheetsError`.
+- `src/recovery.py` — updated `RecoveryEngine` to support mapping and return action names.
+- `tests/test_recovery_orchestrator.py` — added comprehensive integration tests.
+
+## Verification
+- Command: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest tests/test_recovery_orchestrator.py`
+- Result: 4 passed.
+
+## Critical_Notes
+None.
+
+## Fix Note (Post-Verification)
+- Fixed 2 test failures in `tests/test_pipeline.py` and `tests/test_pipeline_robustness.py` related to retry exhaustion.
+- Issue: `TransientOCRFailureError` was being caught by `except RecoverableError as e:` in `src/pipeline.py`, and since `attempt_recovery` returned `True` (via `ocr_adaptive` action), the error was swallowed and the loop continued instead of raising the error.
+- Fix: Added a check in `src/pipeline.py` to immediately re-raise `TransientOCRFailureError` if it contains the "Scan failed after" message, ensuring exhaustion is correctly reported.
+- Verification: `C:/Users/vinti/test_venv/Scripts/python.exe -m pytest` shows 127/127 passed.

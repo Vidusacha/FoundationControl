@@ -1,0 +1,19 @@
+# Task31_Robust_Error_Reporting_and_Logging — DONE
+
+## Summary
+Enhanced the error reporting and logging resilience in the pipeline.
+
+## Changes
+- **src/pipeline.py**:
+  - Implemented structured error logging in the `run` method.
+  - Added `errors` section to `manifest` containing timestamp, error message, and context (OCR text and window info).
+  - Changed step failure handling to set `manifest["status"] = "warning"` instead of `"error"` to allow graceful continuation.
+- **src/run_all.py**:
+  - Updated the orchestration summary to reflect the actual `manifest["status"]`.
+  - Included the `errors` list from the manifest in the final JSON report.
+  - Updated the exception handler to include captured errors in the JSON error report.
+- **tests/test_pipeline_robustness.py**:
+  - Updated tests to expect `status="warning"` on step failures.
+
+## Verification
+- All 70 tests in the suite passed.

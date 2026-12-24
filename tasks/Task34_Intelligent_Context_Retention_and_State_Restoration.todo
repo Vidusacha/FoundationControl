@@ -1,0 +1,40 @@
+Worker Task: Task34_Intelligent_Context_Retention_and_State_Restoration
+
+Goal:
+Implement intelligent context retention and state restoration to allow the agent to resume work seamlessly after interruptions or recoveries.
+
+Description:
+While Task 33 implemented error recovery (retries and refocusing), the system currently treats a recovery as a "retry of the current step" or a "restart of the loop". If the process itself crashes or the window is lost for an extended period, we need a more robust way to restore the agent's "mental state".
+
+Objectives:
+1. State Checkpointing: Enhance `Pipeline` and `GraphManager` to save periodic "checkpoints" (current `screen_id`, last `element_id`, last `manifest` state) to disk.
+2. Intelligent Resumption: Implement a mechanism to reload the `manifest` and `GraphManager` state to pick up exactly where the last successful step ended.
+3. Idempotency Assurance: Ensure that resuming a run does not result in duplicate rows in `parsed.csv`, `progress.xlsx`, or Google Sheets.
+4. Contextual Continuity: The agent should "remember" which elements were already interacted with during the current `run_id` to avoid infinite loops or redundant actions after a crash.
+
+Proposed Approach:
+- Extend `src/graph_manager.py` to support exporting/importing a "session state" snippet.
+- Modify `src/pipeline.py` to check for an existing checkpoint before starting a new run.
+- Update `src/run_all.py` to handle "Resume" mode (e.g., via a `--resume` flag).
+- Strengthen `src/sheets.py` and `src/excel.py` to use the `run_id` and `element_id` more effectively for de-duplication during resumption.
+
+Acceptance Criteria:
+- [ ] The system can recover from a simulated process crash and resume the pipeline from the last successful `screen_id`.
+- [ ] No duplicate entries appear in `data/runs/<run_id>/parsed.csv` or exported files after resumption.
+- [ ] The `manifest.json` for the run correctly indicates a "resumed" status.
+- [ ] Test suite includes:
+    - `test_resumption_after_crash`
+    - `test_idempotency_on_resume`
+    - `test_checkpoint_integrity`
+
+Constraints:
+- Must not violate the existing `design.md` architecture.
+- Must work with the current `ScannerEngine` and `GraphManager` implementations.
+
+Target Files:
+- `src/pipeline.py`
+- `src/graph_manager.py`
+- `src/run_all.py`
+- `src/sheets.py`
+- `src/excel.py`
+- `tests/test_recovery.py` (add resumption tests here)

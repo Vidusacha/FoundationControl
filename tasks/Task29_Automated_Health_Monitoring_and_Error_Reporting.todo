@@ -1,0 +1,25 @@
+# Task 29 — todo Worker
+
+Status: todo
+Created_at: 2026-12-23 12:15 UTC
+
+## Goal
+Implement an automated health monitoring and error reporting system to ensure the reliability of scheduled runs.
+
+## Description
+Since the project is transitioning to scheduled, autonomous runs, we need a way to detect if something goes wrong without manual intervention. This task involves creating a monitoring component that can:
+1. Parse the latest run logs (`data/logs/run_<id>.log`) and manifests (`data/runs/<id>/manifest.json`).
+2. Identify failure patterns (e.g., `status: error` in manifest, `PermissionError` in logs, `IsWindow` failing for game process, Google API 403/404 errors).
+3. Generate a "Health Report" (could be a text file, a new Excel sheet, or a simple console summary).
+4. (Optional) Alert the user via a lightweight mechanism (e.g., writing to a specific `health_status.txt` or a notification log).
+
+## Acceptance Criteria
+- A script/module `src/monitor.py` is created.
+- The monitor can successfully identify a "failed" run from a set of log/manifest files.
+- The monitor can distinguish between "Game not found", "OCR failed", "Sheets failed", and "Success".
+- A summary report is generated after a batch of runs or on demand.
+- The monitor itself is tested with mock logs/manifests.
+
+## Constraints
+- Do not interfere with the main `run_all.py` execution loop; it should be an independent observer.
+- Ensure the monitoring doesn't consume significant resources.

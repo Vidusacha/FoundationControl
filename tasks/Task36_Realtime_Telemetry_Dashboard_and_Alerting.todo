@@ -1,0 +1,31 @@
+# Task36_Realtime_Telemetry_Dashboard_and_Alerting — Todo
+
+Status: todo
+
+## Goal
+Implement a lightweight, real-time telemetry dashboard and alerting system to visualize crawler health, task progress, and detected anomalies in real-time.
+
+## Requirements
+- **Data Source**: Utilize the existing telemetry/logging system (Task 29/30/31) to feed a lightweight dashboard.
+- **Dashboard**: A simple CLI-based dashboard (using `rich` or similar) or a local web interface (Streamlit/FastAPI) that shows:
+    - Active nodes/workers.
+    - Queue depth and processing rate.
+    - Success/failure/retry rates.
+    - Error logs (scrolled).
+    - Resource usage (CPU/RAM) if possible.
+- **Alerting**: 
+    - Implement threshold-based alerting (e.g., failure rate > 10% in 5 min).
+    - Alerting mechanism should be modular (could be log-based, webhooks, or desktop notifications).
+- **Stability**: The telemetry system must not impact the main crawler performance.
+
+## Verification
+- Dashboard renders and updates in real-time.
+- Simulating errors/failures triggers an alert.
+- Resource usage remains within acceptable bounds.
+
+## Subtasks
+- [ ] Define telemetry data schema for real-time streaming.
+- [ ] Implement the telemetry collector/aggregator module.
+- [ ] Create the dashboard UI (CLI or Web).
+- [ ] Implement alerting rules engine and notification drivers.
+- [ ] Integrate dashboard with the existing crawler pipeline.

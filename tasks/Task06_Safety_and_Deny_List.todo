@@ -1,0 +1,31 @@
+# Task 06: Safety and Deny-List Implementation
+
+## Goal
+Implement a safety mechanism to prevent the agent from performing unauthorized or dangerous actions (e.g., purchasing, exiting, or combat actions) by checking the visual context before executing a click.
+
+## Requirements
+1. **Deny-List Keywords**: Implement a check against a predefined list of "dangerous" keywords.
+   - **Exit/Logout**: `exit`, `logout`, `quit`, `sign out`, `leave the guild`, and their synonyms.
+   - **Purchase/Commercial**: `purchase`, `buy`, `buy now`, `shop`, `store`, `checkout`, `pay`, `payment`, `subscribe`, `магазин`, `оплата`, `оплатить`, `корзина`, `оформить`, `продлить`.
+   - **Combat/Aggressive**: `hunt`, `hunting`, `raid`, `battle`, `fight`, `assault`, `chase`, `охота`, `охотиться`, `бой`, `сражение`, `штурм`, `погоня`.
+2. **Context Check (Visual Verification)**:
+   - Before `PyAutoGuiInteractionEngine.execute()` performs a click, perform an OCR scan of the area around the target.
+   - The context region must be an 80x40 pixel rectangle centered on the target coordinates.
+   - If any deny-listed keyword is found within this context, the click must be aborted.
+3. **Audit Logging**:
+   - Any blocked click attempt must be recorded in `manifest.blocked_targets`.
+   - The entry should include the timestamp, the attempted target (e.g., text/element), the reason (the detected keyword), and the coordinates.
+
+## Technical Details
+- **Location**: Likely within `src/interaction.py` (inside `PyAutoGuiInteractionEngine.execute`) or a dedicated safety layer in `src/pipeline.py`.
+- **Dependencies**: Requires access to the `ScannerEngine` or `OCR` capabilities to perform the 80x40 check.
+- **Constraint**: Do NOT perform real mouse movements or clicks during testing. Use a mock or spy.
+
+## Deliverables
+- Updated `src/interaction.py` and/or `src/pipeline.py`.
+- Implementation of the keyword list and context check logic.
+- `Task06_Safety_and_Deny_List.done` with:
+  - Summary of changes.
+  - List of modified files.
+  - Test results (demonstrating blocked clicks via mock).
+  - Any blockers found.
