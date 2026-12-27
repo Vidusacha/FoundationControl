@@ -26,6 +26,7 @@ from .capture import (
     finish_run,
     is_blank_capture,
     make_step,
+    save_manifest,
 )
 from .config import resolve_path
 from .ocr import OCRResult, recognize
@@ -73,6 +74,35 @@ def config_targets(rect: tuple[int, int, int, int], config: dict[str, Any]) -> l
     return targets
 
 
+DEFAULT_DENY_LABELS: tuple[str, ...] = (
+    "exit",
+    "quit",
+    "close",
+    "logout",
+    "log out",
+    "sign out",
+    "выход",
+    "выйти",
+    "закрыть",
+    "purchas",
+    "buy",
+    "pay",
+    "delete",
+    "uninstall",
+)
+
+
+def _deny_labels(config: dict[str, Any]) -> list[str]:
+    crawler_cfg = config.get("crawler", {})
+    safety_cfg = config.get("safety", {})
+    labels: list[str] = []
+    if crawler_cfg.get("use_default_deny_labels", True):
+        labels.extend(DEFAULT_DENY_LABELS)
+    labels.extend(str(item) for item in crawler_cfg.get("deny_labels", []))
+    labels.extend(str(item) for item in safety_cfg.get("deny_words", []))
+    return labels
+
+
 def ocr_targets(
     image_path: str | Path,
     rect: tuple[int, int, int, int],
@@ -84,6 +114,8 @@ def ocr_targets(
     if not crawler_cfg.get("use_ocr_targets", True):
         return []
     min_conf = int(config.get("ocr", {}).get("min_confidence", 40))
+    min_length = int(crawler_cfg.get("min_label_length", 3))
+    min_alpha = int(crawler_cfg.get("min_alpha_chars", 2))
     max_length = int(crawler_cfg.get("max_label_length", 20))
     title_bar = int(crawler_cfg.get("title_bar_height", 45))
     result = ocr_result or recognize(image_path, config)
@@ -98,11 +130,17 @@ def ocr_targets(
         label = word.text.strip()
         if matched_label(label, ignored_labels):
             continue  # чат и прочее, что пользователь не хочет трекать
-        if word.conf < min_conf or len(label) > max_length or len(label) < 2:
+        alnum_count = sum(ch.isalnum() for ch in label)
+        alpha_count = sum(ch.isalpha() for ch in label)
+        if (
+            word.conf < min_conf
+            or len(label) > max_length
+            or len(label) < min_length
+            or alnum_count < min_length
+            or alpha_count < min_alpha
+        ):
             continue
         if len(set(label)) == 1:  # 'eee', 'aaa' и т.п. — шум
-            continue
-        if not any(character.isalpha() for character in label):
             continue
         center_x = (word.left + word.width / 2) * scale_x
         center_y = (word.top + word.height / 2) * scale_y
@@ -237,10 +275,11 @@ def block_reason(
     crawler_cfg = config.get("crawler", {})
 
     # 1) сама подпись цели
+    deny_labels = _deny_labels(config)
     action = matched_label(target.label, crawler_cfg.get("action_labels", []))
     if action:
         return f"action:{action}"
-    forbidden = matched_label(target.label, crawler_cfg.get("deny_labels", []))
+    forbidden = matched_label(target.label, deny_labels)
     if forbidden:
         return f"denied:{forbidden}"
 
@@ -255,7 +294,7 @@ def block_reason(
         action = matched_label(joined, crawler_cfg.get("action_labels", []))
         if action:
             return f"action_context:{action}:{'|'.join(context[:4])}"
-        forbidden = matched_label(joined, crawler_cfg.get("deny_labels", []))
+        forbidden = matched_label(joined, deny_labels)
         if forbidden:
             return f"denied_context:{forbidden}:{'|'.join(context[:4])}"
 
@@ -479,7 +518,8 @@ def crawl(
                 queue.append((child_id, depth + 1, target.key))
                 _save_crawler_checkpoint(ctx, queue, visited_hashes, visited_targets)
 
-            if clicked and not dry_run and back_key:
+            # Only press back_key when the click actually changed the screen
+            if child_hash != base_hash and clicked and not dry_run and back_key:
                 pyautogui.press(back_key)
                 time.sleep(delay)
 

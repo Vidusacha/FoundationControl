@@ -1,6 +1,6 @@
 <mxfile host="app.diagrams.net" agent="OpenCode" version="24.0.0" type="device">
   <diagram id="fc-dataflow" name="FoundationControl — поток данных">
-    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="1950" math="0" shadow="0">
+    <mxGraphModel dx="1400" dy="900" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="2950" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -8,13 +8,13 @@
         <mxCell id="title" value="&lt;b&gt;FoundationControl — поток данных&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=20;fontColor=#333333;" vertex="1" parent="1">
           <mxGeometry x="40" y="16" width="600" height="30" as="geometry" />
         </mxCell>
-        <mxCell id="subtitle" value="основной поток — сверху вниз · слева источники и защита · справа хранилища данных" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#777777;" vertex="1" parent="1">
-          <mxGeometry x="40" y="46" width="700" height="20" as="geometry" />
+        <mxCell id="subtitle" value="основной поток — сверху вниз · слева источники и защита · справа хранилища · внизу эксплуатационный контур" style="text;html=1;align=left;verticalAlign=middle;fontSize=11;fontColor=#777777;" vertex="1" parent="1">
+          <mxGeometry x="40" y="46" width="900" height="20" as="geometry" />
         </mxCell>
 
         <!-- ==================== ОСНОВНОЙ ПОТОК (центр) ==================== -->
 
-        <mxCell id="s1" value="Старт: python -m src.run_all [--resume]" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="s1" value="Старт: python -m src.run_all&lt;br&gt;--resume · --audit --remediate · --anomaly-response" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="520" y="84" width="300" height="56" as="geometry" />
         </mxCell>
 
@@ -26,11 +26,11 @@
           <mxGeometry x="520" y="280" width="300" height="64" as="geometry" />
         </mxCell>
 
-        <mxCell id="s4" value="&lt;b&gt;capture.py&lt;/b&gt; — create_run()&lt;br&gt;снимок окна (PNG) · retry_call&lt;br&gt;re-focus при пустом кадре · cleanup_old_runs()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="s4" value="&lt;b&gt;capture.py&lt;/b&gt; — create_run() / finish_run() · RunContext&lt;br&gt;снимок окна (PNG) · retry_call · re-focus при пустом кадре&lt;br&gt;telemetry · profiler · manifest (атомарная запись)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="520" y="380" width="300" height="64" as="geometry" />
         </mxCell>
 
-        <mxCell id="s5" value="&lt;b&gt;crawler.py&lt;/b&gt; — обход экранов&lt;br&gt;click_plan + OCR-кандидаты + шаблоны&lt;br&gt;повтор до max_steps / max_depth" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+        <mxCell id="s5" value="&lt;b&gt;crawler.py&lt;/b&gt; — обход экранов&lt;br&gt;click_plan + OCR + шаблоны · max_steps/depth&lt;br&gt;crawler_checkpoint.json (очередь) · emit()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="520" y="480" width="300" height="80" as="geometry" />
         </mxCell>
 
@@ -58,13 +58,13 @@
           <mxGeometry x="520" y="1120" width="300" height="64" as="geometry" />
         </mxCell>
 
-        <mxCell id="s12" value="Конец: отчёт в data/logs, exit-code (0/1/2)&lt;br&gt;RecoverableError → exit 2 · ошибка → CRITICAL в notifications" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=10;" vertex="1" parent="1">
-          <mxGeometry x="520" y="1220" width="300" height="56" as="geometry" />
+        <mxCell id="s12" value="Конец: отчёт в data/logs, exit-code (0/1/2)&lt;br&gt;ошибка → telemetry error / notify_critical · manifest&lt;br&gt;RecoverableError → exit 2 · status=error" style="rounded=1;arcSize=50;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="520" y="1220" width="300" height="64" as="geometry" />
         </mxCell>
 
         <!-- ==================== СЛЕВА: КОНФИГ, ЗАЩИТА, ОТМЕТКИ ==================== -->
 
-        <mxCell id="l1" value="&lt;b&gt;config.json · .env&lt;/b&gt;&lt;br&gt;deny_labels, click_plan,&lt;br&gt;GSheet_ID, secrets/" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="l1" value="&lt;b&gt;config.json · .env&lt;/b&gt;&lt;br&gt;deny · click_plan · GSheet_ID · secrets/&lt;br&gt;telemetry · remediation · anomaly_response · hardening" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="1">
           <mxGeometry x="40" y="180" width="340" height="64" as="geometry" />
         </mxCell>
 
@@ -94,11 +94,11 @@
           <mxGeometry x="960" y="720" width="340" height="64" as="geometry" />
         </mxCell>
 
-        <mxCell id="r4" value="&lt;b&gt;data/progress.xlsx&lt;/b&gt;&lt;br&gt;D:\temp\..._images.xlsx — превью" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="r4" value="&lt;b&gt;data/progress.xlsx&lt;/b&gt;&lt;br&gt;превью · журнал recovery (RecoveryOrchestrator)" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="960" y="920" width="340" height="64" as="geometry" />
         </mxCell>
 
-        <mxCell id="r5" value="&lt;b&gt;Google Sheets: FoundationStats&lt;/b&gt;&lt;br&gt;runs / screens / metrics" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+        <mxCell id="r5" value="&lt;b&gt;Google Sheets: FoundationStats&lt;/b&gt;&lt;br&gt;runs / screens / metrics / system_metrics" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
           <mxGeometry x="960" y="1020" width="340" height="64" as="geometry" />
         </mxCell>
 
@@ -126,7 +126,7 @@
         <mxCell id="qroles" value="Архитектор: .todo → Worker: пустой .doing → отчёт → .done → Архитектор: .close&lt;br&gt;.todo не удаляется и не переименовывается" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
           <mxGeometry x="40" y="1296" width="340" height="28" as="geometry" />
         </mxCell>
-        <mxCell id="qcap" value="сейчас: .close — Task01–04, 06, 09–33&lt;br&gt;.done — Task05, 07, 08, 34 (ждут .close)&lt;br&gt;.doing — нет · .todo — Task06 followup" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#777777;" vertex="1" parent="1">
+        <mxCell id="qcap" value="сейчас: .close — Task01–04, 06, 09–77 (74 задачи)&lt;br&gt;.done — Task05, 07, 08 (ждут .close) · .doing — нет&lt;br&gt;.todo — Task06 followup · Task71 (хвост при .close)" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#777777;" vertex="1" parent="1">
           <mxGeometry x="40" y="1326" width="340" height="42" as="geometry" />
         </mxCell>
         <mxCell id="qwatch" value="наблюдают: watcher.py (5 с) · task_queue_watch.ps1 (120 с) → watcher_log.txt" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
@@ -141,10 +141,10 @@
         <mxCell id="rb1" value="&lt;b&gt;utils/__init__.py&lt;/b&gt; — retry_call() / @retry / run_with_timeout()&lt;br&gt;retry/timeout → capture · ocr · sheets · interaction · pipeline" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
           <mxGeometry x="40" y="1420" width="340" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="rb2" value="&lt;b&gt;logging_setup.py&lt;/b&gt; — get_logger() · setup_run_logger()&lt;br&gt;RotatingFileHandler: log_max_bytes · log_backup_count → run_all" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+        <mxCell id="rb2" value="&lt;b&gt;logging_setup.py&lt;/b&gt; — get_logger() · setup_run_logger()&lt;br&gt;RotatingFileHandler · log_metric() → METRIC · SecretRedactorFilter" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
           <mxGeometry x="40" y="1464" width="340" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="rb3" value="&lt;b&gt;notifications.py&lt;/b&gt; — NotificationManager&lt;br&gt;notify_critical: run_all · scheduler_manager → data/notifications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+        <mxCell id="rb3" value="&lt;b&gt;notifications.py&lt;/b&gt; — NotificationManager&lt;br&gt;notify_critical: run_all · scheduler · responder → data/notifications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
           <mxGeometry x="40" y="1508" width="340" height="34" as="geometry" />
         </mxCell>
         <mxCell id="rb4" value="&lt;b&gt;foundation_ctl.py&lt;/b&gt; — CLI: schedule · delete · list · run-now · health&lt;br&gt;--type handoff|pipeline · --freq-per-day 1|2|4 · --on-login" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
@@ -153,7 +153,7 @@
         <mxCell id="rb5" value="&lt;b&gt;scheduler_manager.py&lt;/b&gt; — schtasks + timeout · ensure_health_check_task()&lt;br&gt;/sc DAILY | HOURLY | ONLOGON → handoff_engine.py | src.run_all | health" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
           <mxGeometry x="40" y="1594" width="340" height="34" as="geometry" />
         </mxCell>
-        <mxCell id="rb6" value="&lt;b&gt;cleanup.py&lt;/b&gt; — run_cleanup(): prune_by_age / prune_by_count / prune_logs&lt;br&gt;data/runs · logs (retention_days) · thumbs · notifications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+        <mxCell id="rb6" value="&lt;b&gt;cleanup.py&lt;/b&gt; — run_cleanup(config, target_type): all|runs|logs|tmp…&lt;br&gt;prune_by_age / prune_by_count / prune_logs · thumbs · notifications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
           <mxGeometry x="40" y="1636" width="340" height="34" as="geometry" />
         </mxCell>
         <mxCell id="rel_note" value="run_cleanup() вызывается из run_all при старте · активные (status=running) прогоны не трогает" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
@@ -168,7 +168,7 @@
         <mxCell id="rb_note" value="setup_scheduler.py → SchedulerManager → schtasks → Windows Task Scheduler" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
           <mxGeometry x="40" y="1784" width="340" height="16" as="geometry" />
         </mxCell>
-        <mxCell id="rb9" value="&lt;b&gt;exceptions.py&lt;/b&gt; — FoundationError → RecoverableError | FatalError&lt;br&gt;WindowLost · TransientOCR · ProcessUnresponsive · PopUp&lt;br&gt;Configuration · InvalidCredentials · PermanentProcessCrash" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=8;" vertex="1" parent="1">
+        <mxCell id="rb9" value="&lt;b&gt;exceptions.py&lt;/b&gt; — FoundationError → RecoverableError | FatalError&lt;br&gt;WindowLost · TransientOCR · ProcessUnresponsive · PopUp · Connection · Sheets&lt;br&gt;Configuration · InvalidCredentials · PermanentProcessCrash" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=8;" vertex="1" parent="1">
           <mxGeometry x="40" y="1802" width="340" height="34" as="geometry" />
         </mxCell>
         <mxCell id="eq1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="q1" target="q2">
@@ -181,7 +181,7 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
 
-        <mxCell id="plan" value="&lt;b&gt;Вне потока данных&lt;/b&gt;&lt;br&gt;• handoff_engine.py — лаунчер сессий OpenCode&lt;br&gt;(--model, --agent, --prompt, --title, --dry-run)&lt;br&gt;• контекст handoff: --task-desc, --constraints, --findings&lt;br&gt;• .session.lock — защита от параллельного запуска&lt;br&gt;• .env · приоритет: CLI &amp;gt; env &amp;gt; .env &amp;gt; config.json &amp;gt; fallback&lt;br&gt;• architect_role.md · ARCHITECT_REVIEW_PROTOCOL.md · ARCHITECT_AGENT_REVIEW.md&lt;br&gt;&lt;br&gt;&lt;b&gt;Статус / не подключено&lt;/b&gt;&lt;br&gt;• Task10–13 — .close (retry, notifications, timeouts, handoff)&lt;br&gt;• Task14–15 — .close (robustness/cleanup, документация)&lt;br&gt;• Task16–33 — .close (handoff, hardening, scheduling, deploy, monitoring)&lt;br&gt;• Task34 — .done (checkpoint/resume: graph_manager, pipeline, --resume)&lt;br&gt;• scheduler_manager.py создаёт задачи в Task Scheduler" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;align=left;verticalAlign=top;fontSize=9;fontColor=#555555;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
+        <mxCell id="plan" value="&lt;b&gt;Вне потока данных&lt;/b&gt;&lt;br&gt;• handoff_engine.py — лаунчер сессий OpenCode&lt;br&gt;(--model, --agent, --prompt, --title, --dry-run)&lt;br&gt;• контекст handoff: --task-desc, --constraints, --findings&lt;br&gt;• .session.lock — защита от параллельного запуска&lt;br&gt;• .env · приоритет: CLI &amp;gt; env &amp;gt; .env &amp;gt; config.json &amp;gt; fallback&lt;br&gt;• architect_role.md · ARCHITECT_REVIEW_PROTOCOL.md · ARCHITECT_AGENT_REVIEW.md&lt;br&gt;&lt;b&gt;Статус / не подключено&lt;/b&gt;&lt;br&gt;• Task10–15 — .close (retry, notifications, timeouts, handoff, docs)&lt;br&gt;• Task16–34 — .close (hardening, scheduler, monitor, resume)&lt;br&gt;• Task35–59 — .close (telemetry, self-healing, audit, deploy)&lt;br&gt;• Task60–77 — .close (maintenance, handover, stability, profiling)&lt;br&gt;• Task05, 07, 08 — .done (ждут .close) · Task71 — .todo-хвост&lt;br&gt;• scheduler_manager.py создаёт задачи в Task Scheduler" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;align=left;verticalAlign=top;fontSize=9;fontColor=#555555;spacingLeft=8;spacingTop=6;" vertex="1" parent="1">
           <mxGeometry x="960" y="1110" width="340" height="170" as="geometry" />
         </mxCell>
 
@@ -225,7 +225,7 @@
         <mxCell id="lp3" value="пауза wait_seconds → повтор (retry max_retries в pipeline)" style="rounded=1;arcSize=20;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=9;" vertex="1" parent="1">
           <mxGeometry x="960" y="1660" width="340" height="26" as="geometry" />
         </mxCell>
-        <mxCell id="loop_note" value="RecoverableError → retry: focus_window · max_retries_per_error&lt;br&gt;checkpoint: save/load (graph_manager) · manifest.resumed · --resume&lt;br&gt;FatalError → status=error · manifest.log · SafetyStop .walker_stop" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+        <mxCell id="loop_note" value="RecoverableError → RecoveryEngine (focus_window · max_attempts)&lt;br&gt;checkpoint: save/load (graph_manager) · manifest.resumed · --resume&lt;br&gt;FatalError → status=error · manifest.log · SafetyStop .walker_stop" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
           <mxGeometry x="960" y="1692" width="340" height="36" as="geometry" />
         </mxCell>
 
@@ -241,7 +241,7 @@
           <mxGeometry x="960" y="1814" width="340" height="16" as="geometry" />
         </mxCell>
 
-        <mxCell id="fmt1" value="&lt;b&gt;manifest.json&lt;/b&gt;&lt;br&gt;run_id · started_at / finished_at · status · steps[]&lt;br&gt;game{pid, hwnd, title, rect}&lt;br&gt;filters (чат) · blocked_targets · parsed_rows&lt;br&gt;labels · excel · sheets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#cccccc;align=left;verticalAlign=top;fontSize=9;fontColor=#444444;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
+        <mxCell id="fmt1" value="&lt;b&gt;manifest.json&lt;/b&gt;&lt;br&gt;run_id · started_at / finished_at · status · resumed · steps[]&lt;br&gt;game{pid, hwnd, title, rect}&lt;br&gt;filters (чат) · blocked_targets · parsed_rows · errors · log[]&lt;br&gt;labels · excel · sheets" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#cccccc;align=left;verticalAlign=top;fontSize=9;fontColor=#444444;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
           <mxGeometry x="40" y="1840" width="400" height="100" as="geometry" />
         </mxCell>
 
@@ -249,7 +249,7 @@
           <mxGeometry x="460" y="1840" width="400" height="100" as="geometry" />
         </mxCell>
 
-        <mxCell id="fmt3" value="&lt;b&gt;Листы runs / screens (Excel и Google Sheets)&lt;/b&gt;&lt;br&gt;runs: run_id · started_at · finished_at · status · steps · dry_run · title&lt;br&gt;screens: run_id · seq · screen_id · image · image_hash · ocr_preview · picture · picture_url&lt;br&gt;metrics: строки parsed.csv" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#cccccc;align=left;verticalAlign=top;fontSize=9;fontColor=#444444;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
+        <mxCell id="fmt3" value="&lt;b&gt;Листы runs / screens / system_metrics (Excel и Google Sheets)&lt;/b&gt;&lt;br&gt;runs: run_id · started_at · finished_at · status · steps · dry_run · title&lt;br&gt;screens: run_id · seq · screen_id · image · image_hash · ocr_preview · picture · picture_url&lt;br&gt;metrics: строки parsed.csv · system_metrics: MetricEntry (CPU/RSS/IO)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#cccccc;align=left;verticalAlign=top;fontSize=9;fontColor=#444444;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
           <mxGeometry x="880" y="1840" width="420" height="100" as="geometry" />
         </mxCell>
 
@@ -356,6 +356,204 @@
         </mxCell>
 
         <mxCell id="e29" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="rb4" target="rb5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- ==================== ЭКСПЛУАТАЦИОННЫЙ КОНТУР (Task35–77) ==================== -->
+
+        <mxCell id="ops_title" value="&lt;b&gt;Эксплуатационный контур (Task35–77)&lt;/b&gt; — отдельные процессы вне основного потока run_all" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="1976" width="1300" height="24" as="geometry" />
+        </mxCell>
+
+        <!-- Телеметрия и метрики -->
+
+        <mxCell id="obs_title" value="&lt;b&gt;Телеметрия и наблюдаемость (Task36–37, 47)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2020" width="400" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="obs1" value="&lt;b&gt;telemetry.py&lt;/b&gt; — TelemetryClient.emit() · TelemetryParser&lt;br&gt;AlertingManager: ≥3 error / 5 мин → trigger_alert&lt;br&gt;драйверы: Log · Webhook (Discord) · CSV · notify_critical" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2042" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="obs2" value="&lt;b&gt;data/telemetry.jsonl&lt;/b&gt;&lt;br&gt;run_started · step_started · click_performed · error · run_finished&lt;br&gt;perf_metric · recovery_event · recovery_started · recovery_action_taken" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2106" width="400" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="obs3" value="&lt;b&gt;dashboard.py&lt;/b&gt; — TelemetryDashboard (rich Live)&lt;br&gt;счётчики событий · avg duration по шагам · последние ошибки&lt;br&gt;читает data/telemetry.jsonl" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2162" width="400" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="obs_mtitle" value="Метрики из логов → SQLite" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2218" width="400" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="obs4" value="&lt;b&gt;logging_setup.py&lt;/b&gt; — log_metric() → «METRIC: name=value [module=]»&lt;br&gt;SecretRedactorFilter · log_resource_usage · RotatingFileHandler" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2240" width="400" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="obs5" value="&lt;b&gt;observability/collector.py&lt;/b&gt; — MetricsCollector&lt;br&gt;collect_from_logs() · get_latest_metrics() · query_range()&lt;br&gt;metrics_schema.py — MetricEntry · MetricSchema" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2296" width="400" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="obs6" value="&lt;b&gt;data/metrics.db&lt;/b&gt; — SQLite: таблица metrics&lt;br&gt;tools/metrics_query.py: --metric · --limit · --collect --logs-dir" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2354" width="400" height="42" as="geometry" />
+        </mxCell>
+
+        <!-- Профилирование, анализ и аудит -->
+
+        <mxCell id="aud_title" value="&lt;b&gt;Профилирование, анализ и аудит (Task41, 51, 53, 57)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2020" width="400" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="aud1" value="&lt;b&gt;profiler.py&lt;/b&gt; — PerformanceProfiler (psutil): CPU · RSS · VMS · disk IO&lt;br&gt;run_all / capture / pipeline → data/runs/&amp;lt;run_id&amp;gt;/metrics/*.csv&lt;br&gt;scripts/profile_pipeline.py (cProfile) → pipeline_profile.txt" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2042" width="400" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="aud2" value="&lt;b&gt;data/runs/&amp;lt;run_id&amp;gt;/metrics/metrics_*.csv&lt;/b&gt;&lt;br&gt;timestamp · cpu_percent · memory_rss_mb · memory_vms_mb&lt;br&gt;disk_read_count · disk_write_count" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2108" width="400" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="aud3" value="&lt;b&gt;analysis_utils.py&lt;/b&gt; — AnalysisUtils.aggregate_metrics(runs)&lt;br&gt;analyze_trends(): avg/max · trend CPU · RSS · VMS · disk IO · OCR conf&lt;br&gt;→ AutomatedAnomalyResponder и SelfHealingEngine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2164" width="400" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="aud4" value="&lt;b&gt;analysis.py&lt;/b&gt; — TelemetryTrendAnalyzer&lt;br&gt;линейная регрессия по telemetry.jsonl + health_report.md&lt;br&gt;→ PredictiveAnomaly: error_rate · disk_usage · log_size" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2226" width="400" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="aud5" value="&lt;b&gt;auditor.py&lt;/b&gt; — Auditor.get_system_health(): Monitor · логи · Scheduler&lt;br&gt;диск · PredictiveAnomaly → generate_markdown_report()&lt;br&gt;run_audit() → data/reports/health_report.md" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2284" width="400" height="48" as="geometry" />
+        </mxCell>
+        <mxCell id="aud6" value="&lt;b&gt;data/reports/health_report.md&lt;/b&gt; — Monitor Status · Cleanup &amp;amp; Storage&lt;br&gt;Scheduler · Disk Usage · Predictive Alerts&lt;br&gt;CLI: foundation_ctl audit · run_all --audit [--remediate]" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=8;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2346" width="400" height="46" as="geometry" />
+        </mxCell>
+
+        <!-- Автономное самоисцеление -->
+
+        <mxCell id="heal_title" value="&lt;b&gt;Автономное самоисцеление (Task38, 43, 49, 52)&lt;/b&gt; — safety_mode.lock" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2020" width="400" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="heal1" value="&lt;b&gt;self_healing_engine.py&lt;/b&gt; — SelfHealingEngine&lt;br&gt;цикл --interval (300 с): HealthMonitor → Auditor → ActionOrchestrator&lt;br&gt;тренды → AutomatedAnomalyResponder → RecoveryEngine&lt;br&gt;сэмплирование телеметрии по healthy/unhealthy · run_cleanup()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2042" width="400" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="heal2" value="&lt;b&gt;monitor_health.py&lt;/b&gt; — HealthMonitor.check_all()&lt;br&gt;Google Sheets/Drive · аудит логов (Monitor.detect_error_patterns)&lt;br&gt;приток данных (runs, progress.xlsx) → status healthy/unhealthy" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2106" width="400" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="heal3" value="&lt;b&gt;anomaly_detector.py&lt;/b&gt; — AnomalyDetector.observe_scan()/observe_event()&lt;br&gt;high error rate · OCR confidence drift · event error rate&lt;br&gt;→ AlertingManager + RecoveryEngine · throttle ScannerEngine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2164" width="400" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="heal4" value="&lt;b&gt;anomaly_orchestrator.py&lt;/b&gt; — ActionOrchestrator.orchestrate()&lt;br&gt;cleanup · throttle · диск/логи/задачи · cooldown&lt;br&gt;ResourceManager: предиктивные аномалии → throttle/cleanup" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2220" width="400" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="heal5" value="&lt;b&gt;automated_anomaly_responder.py&lt;/b&gt; — evaluate_trends()&lt;br&gt;правила anomaly_response: cpu · memory_rss · ocr_confidence&lt;br&gt;restart_process · clear_cache · adjust_settings · notify_user · dry_run" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2276" width="400" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="heal6" value="&lt;b&gt;recovery.py&lt;/b&gt; — RecoveryEngine.attempt_recovery()&lt;br&gt;action_registry · exception_registry · suggestions.json&lt;br&gt;ValidationEngine.validate_outcome() · max_attempts → escalate&lt;br&gt;safety_mode.lock блокирует действия · recovery_event" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2334" width="400" height="52" as="geometry" />
+        </mxCell>
+        <mxCell id="heal7" value="&lt;b&gt;recovery_orchestrator.py&lt;/b&gt; — RecoveryOrchestrator.handle_run_error()&lt;br&gt;Monitor.analyze_run → RecoveryEngine → HealthMonitor-верификация&lt;br&gt;data/logs/recovery_actions.log · data/progress.xlsx" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2398" width="400" height="44" as="geometry" />
+        </mxCell>
+
+        <!-- Обслуживание, развёртывание и документация -->
+
+        <mxCell id="ops2_title" value="&lt;b&gt;Обслуживание, развёртывание и документация (Task44–46, 58–77)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=12;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2486" width="1300" height="20" as="geometry" />
+        </mxCell>
+
+        <mxCell id="maint_title" value="&lt;b&gt;Обслуживание и эксплуатация (Task60, 65, 69)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2520" width="400" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="maint1" value="&lt;b&gt;maintenance/manager.py&lt;/b&gt; — CLI: --task logs|audit|all · --days N&lt;br&gt;logs → log_rotator.py · audit → audit_tool.py" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2542" width="400" height="42" as="geometry" />
+        </mxCell>
+        <mxCell id="maint2" value="&lt;b&gt;maintenance/log_rotator.py&lt;/b&gt; — rotate_logs() · archive_runs()&lt;br&gt;старые *.log и data/runs → zip в data/archive/logs|runs&lt;br&gt;удаление исходников после архивации" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2598" width="400" height="46" as="geometry" />
+        </mxCell>
+        <mxCell id="maint3" value="&lt;b&gt;data/archive/logs/*.zip · data/archive/runs/*.zip&lt;/b&gt;&lt;br&gt;архивы ротации (retention days)" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2658" width="400" height="40" as="geometry" />
+        </mxCell>
+        <mxCell id="maint4" value="&lt;b&gt;maintenance/audit_tool.py&lt;/b&gt; — run_dependency_check() → deploy.py&lt;br&gt;run_health_audit() → HealthMonitor.check_all()" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2714" width="400" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="maint5" value="&lt;b&gt;cleanup.py&lt;/b&gt; — run_cleanup(config, target_type)&lt;br&gt;target_type: all · runs · logs · tmp · excel · notifications" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="40" y="2774" width="400" height="42" as="geometry" />
+        </mxCell>
+
+        <mxCell id="dep_title" value="&lt;b&gt;Развёртывание, упаковка и скрипты (Task44–46, 57, 77)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2520" width="400" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="dep1" value="&lt;b&gt;deploy.py&lt;/b&gt; — venv (re-exec) · каталоги data/runs, logs, probe, locks&lt;br&gt;config.json из config.example.json · pip install -r requirements.txt&lt;br&gt;флаги: --skip-venv · --skip-deps · --skip-config · --skip-dirs" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2542" width="400" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="dep2" value="&lt;b&gt;scripts/package.py&lt;/b&gt; — create_package() → dist/&lt;br&gt;foundation_control_deploy_YYYYMMDD_HHMMSS.zip&lt;br&gt;src, tests, docs, scripts, tools, assets; excludes .git/.env/tasks" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2610" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="dep3" value="&lt;b&gt;scripts/profile_pipeline.py&lt;/b&gt; — cProfile Pipeline.run() → pipeline_profile.txt&lt;br&gt;&lt;b&gt;scripts/run_task77_profiling.py&lt;/b&gt; — PerformanceProfiler&lt;br&gt;CPU/RSS/IO под нагрузкой" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2674" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="dep4" value="&lt;b&gt;scripts/run_monitoring_loop.py&lt;/b&gt; — цикл `python -m src.run_all` (3×)&lt;br&gt;&lt;b&gt;scripts/generate_monitoring_report.py&lt;/b&gt; — AnalysisUtils →&lt;br&gt;Markdown: CPU/RSS тренды, Disk IO" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2738" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="dep5" value="&lt;b&gt;scripts/generate_test_telemetry.py&lt;/b&gt; — синтетические события&lt;br&gt;WindowLostError · TransientOCRFailureError → data/telemetry.jsonl&lt;br&gt;для проверки анализа трендов и алертов" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=9;" vertex="1" parent="1">
+          <mxGeometry x="470" y="2802" width="400" height="50" as="geometry" />
+        </mxCell>
+
+        <mxCell id="doc_title" value="&lt;b&gt;Документация, handover и артефакты (Task65–77)&lt;/b&gt;" style="text;html=1;align=left;verticalAlign=middle;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2520" width="400" height="16" as="geometry" />
+        </mxCell>
+        <mxCell id="doc1" value="&lt;b&gt;docs/OPERATIONAL_GUIDE.md · docs/USER_MANUAL.md&lt;/b&gt;&lt;br&gt;развёртывание · запуск · ежедневная работа · troubleshooting&lt;br&gt;&lt;b&gt;docs/MAINTENANCE_GUIDE.md · MAINTENANCE_PROTOCOL.md&lt;/b&gt;&lt;br&gt;зависимости · ротация логов · OCR-проверка · health-аудит" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;align=left;verticalAlign=top;fontSize=9;fontColor=#555555;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2542" width="400" height="60" as="geometry" />
+        </mxCell>
+        <mxCell id="doc2" value="&lt;b&gt;docs/HANDOVER_REPORT.md · HANDOVER_REPORT.md&lt;/b&gt;&lt;br&gt;&lt;b&gt;docs/FLOWCHART.md · design.md (разд. 3.7–3.9)&lt;/b&gt;&lt;br&gt;Mermaid-схемы потока · архитектурные решения · передача" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;align=left;verticalAlign=top;fontSize=9;fontColor=#555555;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2616" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="doc3" value="&lt;b&gt;DEPLOYMENT_CHECKLIST.md · deployment_report.md&lt;/b&gt;&lt;br&gt;чек-лист развёртывания · отчёт развёртывания&lt;br&gt;&lt;b&gt;docs/incident_response_flow.json&lt;/b&gt; — сценарии инцидентов" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;align=left;verticalAlign=top;fontSize=9;fontColor=#555555;spacingLeft=8;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2680" width="400" height="50" as="geometry" />
+        </mxCell>
+        <mxCell id="doc4" value="&lt;b&gt;Артефакты эксплуатации (генерируются)&lt;/b&gt;&lt;br&gt;health_status.txt · pipeline_profile.txt · context_data.pkl&lt;br&gt;data/reports/health_report.md · data/telemetry.jsonl · data/metrics.db" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;size=12;fillColor=#f5f5f5;strokeColor=#999999;dashed=1;fontSize=9;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="940" y="2744" width="400" height="48" as="geometry" />
+        </mxCell>
+
+        <!-- Связи эксплуатационного контура -->
+
+        <mxCell id="eo1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="obs1" target="obs2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eo2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="obs2" target="obs3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eo3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="obs4" target="obs5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eo4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="obs5" target="obs6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="ea1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="aud1" target="aud2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="aud2" target="aud3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="aud4" target="aud5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="ea4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="aud5" target="aud6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="eh1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="heal1" target="heal2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="heal2" target="heal3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="heal3" target="heal4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="heal4" target="heal5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="heal5" target="heal6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="eh6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="heal6" target="heal7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <mxCell id="em1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#6c8ebf;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="maint1" target="maint2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="em2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#a07d00;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="maint2" target="maint3">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>
